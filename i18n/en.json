@@ -496,6 +496,7 @@
  "That key can’t be used. Press another key.": "That key can’t be used. Press another key.",
  "That passcode wasn’t accepted. Check it and try again.": "That passcode wasn’t accepted. Check it and try again.",
  "That passcode wasn’t accepted. Enter the PS5 login passcode again.": "That passcode wasn’t accepted. Enter the PS5 login passcode again.",
+ "The Android player is not in this build yet.": "The Android player is not in this build yet.",
  "The ELF loader connection ended without confirming the helper. Check the PS5, then choose Find console before trying another launch.": "The ELF loader connection ended without confirming the helper. Check the PS5, then choose Find console before trying another launch.",
  "The Orbit Play helper is on Payload Manager’s Autoload list, but Autoload is turned off there. Turn Autoload on in Payload Manager on the PS5.": "The Orbit Play helper is on Payload Manager’s Autoload list, but Autoload is turned off there. Turn Autoload on in Payload Manager on the PS5.",
  "The PS5 Remote Play API returned an error. Export diagnostics from Console setup → Profile & connection options.": "The PS5 Remote Play API returned an error. Export diagnostics from Console setup → Profile & connection options.",

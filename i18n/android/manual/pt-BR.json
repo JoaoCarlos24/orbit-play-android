@@ -60,5 +60,6 @@
   "Inputs release when you switch away.": "Os comandos são soltos quando você sai do app.",
   "Use the screen as the touchpad when the controller has none": "Usar a tela como touchpad quando o controle não tiver um",
   "With an Xbox controller or another one without a touchpad, the on-screen buttons hide and the whole screen works as the DualSense’s touchpad: slide to swipe, tap to click.": "Com um controle de Xbox ou outro sem touchpad, os botões da tela somem e a tela inteira funciona como o touchpad do DualSense: deslize para arrastar, toque para clicar.",
-  "The screen is now the touchpad": "A tela agora é o touchpad"
+  "The screen is now the touchpad": "A tela agora é o touchpad",
+  "The Android player is not in this build yet.": "O player do Android ainda não está nesta versão."
 }

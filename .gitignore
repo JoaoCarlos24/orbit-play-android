@@ -34,3 +34,4 @@ app/resources/*.elf
 *.tar.gz
 *.tar.xz
 *.7z
+*.apk
