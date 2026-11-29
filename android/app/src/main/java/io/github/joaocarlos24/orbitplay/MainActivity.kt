@@ -99,7 +99,8 @@ class MainActivity : Activity() {
             origin = started.getString("url").trimEnd('/')
             token = started.getString("token")
             Orbit.origin = origin; Orbit.token = token
-            runOnUiThread { web.loadUrl("$origin/") }
+            // A new build brings new pages: never show the ones the WebView kept from the last.
+            runOnUiThread { web.clearCache(true); web.loadUrl("$origin/") }
         } catch (error: Throwable) {
             Log.e(TAG, "The service did not start", error)
             runOnUiThread {

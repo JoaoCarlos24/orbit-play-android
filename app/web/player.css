@@ -147,3 +147,9 @@ html[data-mode="edit"] .orbit{display:none}
 .orbit{width:10vmin;height:10vmin;border-radius:50%;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.55);opacity:var(--pad-alpha)}
 .orbit img{width:6vmin;height:6vmin;filter:grayscale(1) brightness(2.2);opacity:.85}
 .orbit:active,.orbit[aria-expanded="true"]{background:rgba(255,255,255,.38);border-color:#fff;opacity:1}
+/* D-pad as one cross outline, shoulders and small buttons as pills, everything else round. */
+.dpad:before{content:'';position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M36 4h28q4 0 4 4v24q0 4 4 4h24q4 0 4 4v20q0 4-4 4H72q-4 0-4 4v24q0 4-4 4H36q-4 0-4-4V68q0-4-4-4H4q-4 0-4-4V40q0-4 4-4h24q4 0 4-4V8q0-4 4-4z' fill='rgba(255,255,255,0.06)' stroke='rgba(255,255,255,0.55)' stroke-width='1.6'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.dpad .key{border:0;background:transparent;border-radius:1.4vmin}
+.dpad .key.held{background:rgba(255,255,255,.38);transform:none}
+.shoulder,.trigger{border-radius:999px;width:14vmin;height:7.5vmin;align-items:center;padding:0}
+.small{border-radius:999px;width:9vmin;height:6vmin}

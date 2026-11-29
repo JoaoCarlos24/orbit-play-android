@@ -77,6 +77,7 @@ class PlayerActivity : Activity() {
             webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView, url: String) { pushState() }
             }
+            clearCache(true)
             loadUrl(Orbit.origin + "/player.html?platform=android")
         }
         frame.addView(overlay, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
@@ -101,9 +102,9 @@ class PlayerActivity : Activity() {
         engine?.player = this
         engine?.pendingInput?.forEach(::input)
         surface.holder.addCallback(object : SurfaceHolder.Callback {
-            override fun surfaceCreated(holder: SurfaceHolder) { session?.setSurface(holder.surface) }
-            override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {}
-            override fun surfaceDestroyed(holder: SurfaceHolder) { if (!stopping) session?.setSurface(null) }
+            override fun surfaceCreated(holder: SurfaceHolder) {}
+            override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) { session?.setSurface(holder.surface) }
+            override fun surfaceDestroyed(holder: SurfaceHolder) { session?.setSurface(null) }
         })
     }
 
@@ -187,14 +188,22 @@ class PlayerActivity : Activity() {
 
     override fun onResume() { super.onResume(); pushState() }
 
-    override fun onDestroy() {
-        // Stopped and freed off the main thread: freeing joins Chiaki's threads, which may still be
-        // delivering a last event, and the surface must be let go of first.
+    /** As chiaki-ng's own player: stop and free the session before the surface goes away. */
+    private fun shutdown() {
         stopping = true
-        val ending = session
+        val ending = session ?: return
         session = null
-        // Nothing of it on the main thread: letting the decoder go waits for Chiaki's threads.
-        ending?.let { s -> Thread { runCatching { s.stop() }; runCatching { s.dispose() } }.start() }
+        runCatching { ending.stop() }
+        runCatching { ending.dispose() }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        if (isFinishing) shutdown()
+    }
+
+    override fun onDestroy() {
+        shutdown()
         engine?.player = null
         // As the desktop worker: 0 when the person closed the player, 2 when the PS5 ended it.
         engine?.exit(when (quit) { null -> 0; 1 -> 1; else -> 2 })
@@ -228,7 +237,7 @@ class PlayerActivity : Activity() {
         @JavascriptInterface fun command(name: String) {
             runOnUiThread {
                 when (name) {
-                    "stop" -> { stopping = true; finish() }
+                    "stop" -> finish()
                     "picture" -> { picture = when (picture) { "fit" -> "fill"; "fill" -> "stretch"; else -> "fit" }; place() }
                     "fullscreen" -> immersive(settings.optBoolean("fullscreen", true).not().also { settings.put("fullscreen", it) })
                     "mini" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
