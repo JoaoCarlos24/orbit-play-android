@@ -54,7 +54,8 @@ class Microphone {
         return true
     }
 
-    fun stop() { running = false; thread = null }
+    /** Waits for the recording thread, so no frame reaches the encoder after micStop(). */
+    fun stop() { running = false; thread?.let { runCatching { it.join(500) } }; thread = null }
 }
 
 /**

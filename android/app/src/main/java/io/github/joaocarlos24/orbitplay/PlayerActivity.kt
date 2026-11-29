@@ -127,10 +127,20 @@ class PlayerActivity : Activity() {
         startPadMotion()
         frame.setOnCapturedPointerListener { _, e -> captured(e) }
         surface.holder.addCallback(object : SurfaceHolder.Callback {
-            override fun surfaceCreated(holder: SurfaceHolder) {}
-            override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) { session?.setSurface(holder.surface) }
-            override fun surfaceDestroyed(holder: SurfaceHolder) { session?.setSurface(null) }
+            // The decoder takes each surface once: a new size (picture format, mini player) keeps
+            // the same surface, which MediaCodec scales by itself.
+            override fun surfaceCreated(holder: SurfaceHolder) { attach(holder) }
+            override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) { attach(holder) }
+            override fun surfaceDestroyed(holder: SurfaceHolder) { attached = null; runCatching { session?.setSurface(null) } }
         })
+    }
+
+    private var attached: android.view.Surface? = null
+    private fun attach(holder: SurfaceHolder) {
+        val target = holder.surface ?: return
+        if (target === attached || !target.isValid) return
+        attached = target
+        runCatching { session?.setSurface(target) }.onFailure { Log.e("OrbitPlay", "Surface", it) }
     }
 
     /** fit: the whole 16:9 picture with bars; fill: cropped to the screen; stretch: the screen's shape. */
@@ -272,6 +282,11 @@ class PlayerActivity : Activity() {
         }
     }
 
+    /** A menu command; one that fails is logged and never ends the stream. */
+    private fun perform(name: String) {
+        try { command(name) } catch (error: Throwable) { Log.e("OrbitPlay", "Player command $name failed", error) }
+    }
+
     private fun command(name: String) {
         when (name) {
             "stop" -> finish()
@@ -325,7 +340,7 @@ class PlayerActivity : Activity() {
         val k = keys
         if (k != null && !typing && k.isKeyboard(event)) {
             if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
-                if (event.keyCode == KeyEvent.KEYCODE_F1) { command("guide"); return true }
+                if (event.keyCode == KeyEvent.KEYCODE_F1) { perform("guide"); return true }
                 if (event.keyCode == KeyEvent.KEYCODE_F2 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     pointerReleased = !pointerReleased
                     if (pointerReleased) frame.releasePointerCapture() else frame.requestPointerCapture()
@@ -334,7 +349,7 @@ class PlayerActivity : Activity() {
             }
             val action = k.key(event)
             if (action != null) {
-                if (action in setOf("mic", "sound", "picture", "mini", "stats")) command(action)
+                if (action in setOf("mic", "sound", "picture", "mini", "stats")) perform(action)
                 send(); return true
             }
         }
@@ -421,7 +436,7 @@ class PlayerActivity : Activity() {
             runOnUiThread { touch = mergeTouch(state); send() }
         }
 
-        @JavascriptInterface fun command(name: String) { runOnUiThread { command(name) } }
+        @JavascriptInterface fun command(name: String) { runOnUiThread { this@PlayerActivity.perform(name) } }
 
         @JavascriptInterface fun text(value: String, done: Boolean) {
             if (ptr == 0L) return
