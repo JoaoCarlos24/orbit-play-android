@@ -80,6 +80,7 @@ def start(state_dir, languages=''):
 class _Stdin:
     def __init__(self, process):
         self.process = process
+        self.closed = False
 
     def write(self, text):
         self.process.write(str(text))
@@ -87,6 +88,11 @@ class _Stdin:
     def flush(self):
         pass
 
+    def close(self):
+        self.closed = True
+
+
+class _Closed:
     def close(self):
         pass
 
@@ -106,6 +112,9 @@ class _Stdout:
             if line:
                 yield line + '\n'
 
+    def close(self):
+        pass
+
 
 class EngineProcess:
     """The app's native engine (android/…/Engine.kt) behind the subprocess.Popen calls the
@@ -114,7 +123,7 @@ class EngineProcess:
     def __init__(self, process):
         self.process = process
         self.stdin, self.stdout = _Stdin(process), _Stdout(process)
-        self.stderr = None
+        self.stderr = _Closed()
         self.returncode = None
 
     def poll(self):
