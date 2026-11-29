@@ -53,6 +53,14 @@ class MainActivity : Activity() {
                     runCatching { startActivity(Intent(Intent.ACTION_VIEW, request.url)) }
                     return true
                 }
+
+                // The page's renderer can be ended by Android while the player or the mini player
+                // has the screen: start the screen again instead of leaving it blank.
+                override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
+                    Log.w(TAG, "The page's renderer ended; reloading")
+                    runOnUiThread { recreate() }
+                    return true
+                }
             }
         }
         // Android 15 draws apps under the status and navigation bars: keep the page clear of them.
@@ -142,6 +150,17 @@ class MainActivity : Activity() {
     override fun onBackPressed() {
         web.evaluateJavascript("window.orbitBack ? window.orbitBack() : false") { handled ->
             if (handled != "true") finish()
+        }
+    }
+
+    // Back from the player or the mini player: the page must still be the interface, not the
+    // blank background.
+    override fun onResume() {
+        super.onResume()
+        Orbit.activity = this
+        if (origin.isEmpty()) return
+        web.evaluateJavascript("(location.href.indexOf(" + JSONObject.quote(origin) + ") === 0 && !!document.querySelector('body *')) ? 'ok' : 'blank'") { result ->
+            if (result != "\"ok\"") web.loadUrl("$origin/")
         }
     }
 

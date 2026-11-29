@@ -120,6 +120,7 @@ class PlayerActivity : Activity() {
             Log.e("OrbitPlay", "The stream did not start", error)
             engine?.error("ORBIT_PLAY_ENGINE_ERROR"); quit = 1; finish(); return
         }
+        pipParams()?.let { p -> runCatching { setPictureInPictureParams(p) } }
         engine?.player = this
         engine?.pendingInput?.forEach(::input)
         if (settings.optBoolean("motion_aim", false))
@@ -292,14 +293,41 @@ class PlayerActivity : Activity() {
             "stop" -> finish()
             "picture" -> { picture = when (picture) { "fit" -> "fill"; "fill" -> "stretch"; else -> "fit" }; place(); js("OrbitPlayer.update(${JSONObject().put("picture", picture)})") }
             "fullscreen" -> immersive(settings.optBoolean("fullscreen", true).not().also { settings.put("fullscreen", it) })
-            "mini" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
-                enterPictureInPictureMode(PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9)).build())
+            "mini" -> mini()
             "sound" -> { sound = !sound; OrbitNative.setSound(sound); js("OrbitPlayer.update(${JSONObject().put("sound", sound)})") }
             "mic" -> toggleMic()
             "stats" -> js("OrbitPlayer.update(${JSONObject().put("stats", stats())})")
             "ps5_keyboard" -> { typing = false; if (ptr != 0L) OrbitNative.keyboardReject(ptr) }
             "guide" -> js("OrbitPlayer.command && OrbitPlayer.command('guide')")
         }
+    }
+
+    /** The mini player: Android's picture-in-picture, the video only. */
+    private fun pipParams(): PictureInPictureParams? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return null
+        val b = PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9))
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) b.setAutoEnterEnabled(true).setSeamlessResizeEnabled(false)
+        return b.build()
+    }
+
+    private fun mini() {
+        val params = pipParams() ?: return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInPictureInPictureMode) return
+        runCatching { enterPictureInPictureMode(params) }.onFailure { Log.e("OrbitPlay", "Mini player", it) }
+    }
+
+    // Home or the recents button during a stream: the stream keeps going in the mini player
+    // (Android 12+ enters it by itself from the parameters set in onCreate).
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (!isFinishing && session != null && Build.VERSION.SDK_INT in Build.VERSION_CODES.O until Build.VERSION_CODES.S) mini()
+    }
+
+    override fun onPictureInPictureModeChanged(inMini: Boolean, newConfig: android.content.res.Configuration) {
+        super.onPictureInPictureModeChanged(inMini, newConfig)
+        // The small window shows the video only; the controls come back with the full screen.
+        overlay.visibility = if (inMini) View.INVISIBLE else View.VISIBLE
+        if (!inMini) { immersive(settings.optBoolean("fullscreen", true)); pushState() }
     }
 
     private fun stats(): String {
