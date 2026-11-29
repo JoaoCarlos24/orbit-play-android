@@ -9,16 +9,23 @@ DEFAULTS = {"resolution": 720, "fps": 60, "bitrate": 10000, "reconnect": True,
             "codec": "h264", "hardware_decoding": True,
             "rumble": "normal", "triggers": True, "haptics": True, "sound": True, "picture": "fit",
             "keyboard": True, "remote_control": False, "power_off": False, "fullscreen": False,
-            "mouse_aim": False, "mouse_sensitivity": 5, "keys": default_keymap(), "pad": default_pad()}
+            "mouse_aim": False, "mouse_sensitivity": 5, "keys": default_keymap(), "pad": default_pad(),
+            # Android: the on-screen controller and aiming with the motion sensor.
+            "touch": True, "touch_size": "medium", "touch_opacity": 70, "touch_vibrate": True,
+            "touch_layout": {}, "motion_aim": False, "motion_sensitivity": 5}
 CODECS = ("h264", "hevc")
 RUMBLE = ("off", "weak", "normal", "strong")
 # How the picture meets a window of another shape: all of it with black bars,
 # filling the window with its edges cropped, or stretched to the window.
 PICTURE = ("fit", "fill", "stretch")
+TOUCH_SIZES = ("small", "medium", "large")
+# The on-screen controller's parts that can be moved and resized in Edit layout.
+TOUCH_PARTS = ("left_stick", "right_stick", "dpad", "face", "l1", "l2", "r1", "r2", "l3", "r3",
+               "create", "options", "ps", "touchpad")
 RUMBLE_SCALE = {"off": 0.0, "weak": 0.5, "normal": 1.0, "strong": 2.0}
 # Each platform's hardware video decoder in FFmpeg; the engine decodes in
 # software when it is unavailable.
-HARDWARE_DECODERS = {"darwin": "videotoolbox", "win32": "d3d11va", "linux": "vulkan"}
+HARDWARE_DECODERS = {"android": "mediacodec", "darwin": "videotoolbox", "win32": "d3d11va", "linux": "vulkan"}
 
 
 def defaults():
@@ -43,13 +50,37 @@ def validate(value):
         raise FlowError("settings", tr("Invalid playback settings."))
     if type(result["mouse_sensitivity"]) is not int or not 1 <= result["mouse_sensitivity"] <= 10:
         raise FlowError("settings", tr("Choose a mouse sensitivity from 1 to 10."))
+    if (type(result["touch"]) is not bool or type(result["touch_vibrate"]) is not bool
+            or type(result["motion_aim"]) is not bool or result["touch_size"] not in TOUCH_SIZES):
+        raise FlowError("settings", tr("Invalid playback settings."))
+    if type(result["touch_opacity"]) is not int or not 20 <= result["touch_opacity"] <= 100:
+        raise FlowError("settings", tr("Choose an opacity from 20 to 100%."))
+    if type(result["motion_sensitivity"]) is not int or not 1 <= result["motion_sensitivity"] <= 10:
+        raise FlowError("settings", tr("Choose a motion sensitivity from 1 to 10."))
+    result["touch_layout"] = validate_touch_layout(result["touch_layout"])
     result["keys"] = validate_keymap(result["keys"])
     result["pad"] = validate_pad(result["pad"])
     return result
 
 
+def validate_touch_layout(value):
+    """Where Edit layout moved each part: its centre as a fraction of the screen (0–1) and
+    its scale (0.5–2). A part left out stays where it comes."""
+    if not isinstance(value, dict) or set(value) - set(TOUCH_PARTS):
+        raise FlowError("settings", tr("Invalid playback settings."))
+    result = {}
+    for part, place in value.items():
+        if (not isinstance(place, dict) or set(place) != {"x", "y", "scale"}
+                or any(type(place[name]) not in (int, float) or isinstance(place[name], bool) for name in place)
+                or not (0 <= place["x"] <= 1 and 0 <= place["y"] <= 1 and 0.5 <= place["scale"] <= 2)):
+            raise FlowError("settings", tr("Invalid playback settings."))
+        result[part] = {name: round(float(place[name]), 4) for name in ("x", "y", "scale")}
+    return result
+
+
 def hardware_decoder(platform=None):
-    platform = platform or sys.platform
+    from .runtime import PLATFORM
+    platform = platform or PLATFORM
     return next((name for prefix, name in HARDWARE_DECODERS.items() if platform.startswith(prefix)), "")
 
 

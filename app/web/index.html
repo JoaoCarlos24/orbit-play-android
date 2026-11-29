@@ -1,16 +1,17 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#352334">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#352334">
   <title>Orbit Play</title>
-  <link rel="icon" href="/brand/orbit-mark.png" type="image/png">
-  <link rel="preload" href="/fonts/PixelifySans.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script>
+  <link rel="icon" href="brand/orbit-mark.png" type="image/png">
+  <link rel="preload" href="fonts/PixelifySans.ttf" as="font" type="font/ttf" crossorigin>
+  <script src="platform.js"></script>
+  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="android.css"><script defer src="app.js"></script>
 </head>
 <body data-screen="home">
   <header class="masthead">
-    <button id="home" class="home-button" aria-label="Return to main menu" hidden><img src="/brand/orbit-mark.png" alt="" width="40" height="40"><span data-i18n>Main menu</span></button>
-    <h1 class="wordmark"><img src="/brand/orbit-play-wordmark.png" alt="Orbit Play" width="2172" height="724"></h1>
+    <button id="home" class="home-button" aria-label="Return to main menu" hidden><img src="brand/orbit-mark.png" alt="" width="40" height="40"><span data-i18n>Main menu</span></button>
+    <h1 class="wordmark"><img src="brand/orbit-play-wordmark.png" alt="Orbit Play" width="2172" height="724"></h1>
   </header>
   <main>
     <section id="home-screen" aria-label="Main menu">
@@ -70,7 +71,7 @@
   <dialog id="settings-dialog" class="screen-dialog" aria-labelledby="playback-title">
     <form method="dialog" class="dialog-back"><button class="text-button" data-i18n>← Main menu</button></form>
     <div class="dialog-content">
-      <img class="section-logo" src="/brand/orbit-mark.png" alt="" width="64" height="64">
+      <img class="section-logo" src="brand/orbit-mark.png" alt="" width="64" height="64">
       <h2 id="playback-title" data-i18n>Playback</h2><p data-i18n>Set up your next stream.</p>
       <form id="quality-form" novalidate>
         <fieldset id="resolution" class="choice-group"><legend data-i18n>Resolution</legend><div class="choices">
@@ -118,16 +119,33 @@
   <dialog id="controls-dialog" class="screen-dialog" aria-labelledby="controls-title">
     <form method="dialog" class="dialog-back"><button class="text-button" data-i18n>← Main menu</button></form>
     <div class="dialog-content controls-content">
-      <img class="section-logo" src="/brand/orbit-mark.png" alt="" width="64" height="64">
+      <img class="section-logo" src="brand/orbit-mark.png" alt="" width="64" height="64">
       <h2 id="controls-title" data-i18n>Controls</h2><p data-i18n>Keyboard, mouse and controller in the player. A controller works as it is; you can check it and change its buttons below.</p>
       <form id="controls-form" novalidate>
-        <label class="check"><input id="mouse-aim" type="checkbox"><span><span data-i18n>Aim with the mouse</span> <small data-i18n>Moving the mouse moves the right stick. Click the video to start; F2 releases the mouse.</small></span></label>
+        <div id="mouse-section" class="controls-part"><label class="check"><input id="mouse-aim" type="checkbox"><span><span data-i18n>Aim with the mouse</span> <small data-i18n>Moving the mouse moves the right stick. Click the video to start; F2 releases the mouse.</small></span></label>
         <label for="sensitivity" data-i18n>Mouse sensitivity</label><div class="stepper"><button id="sensitivity-down" type="button" aria-label="Lower mouse sensitivity">−</button><input id="sensitivity" type="text" inputmode="numeric" role="spinbutton" aria-valuemin="1" aria-valuemax="10" autocomplete="off"><button id="sensitivity-up" type="button" aria-label="Raise mouse sensitivity">+</button></div>
-        <p id="sensitivity-error" class="field-error" role="alert" hidden></p>
-        <h3 class="dialog-heading" data-i18n>Keys</h3>
+        <p id="sensitivity-error" class="field-error" role="alert" hidden></p></div>
+        <div id="touch-section" class="android-only">
+          <h3 class="dialog-heading" data-i18n>On-screen controller</h3>
+          <label class="check"><input id="touch" type="checkbox"><span><span data-i18n>Show the on-screen controller</span> <small data-i18n>Shown while no controller is connected. It hides by itself when you connect one, and comes back when you touch the screen.</small></span></label>
+          <fieldset id="touch-size" class="choice-group"><legend data-i18n>Size</legend><div class="choices">
+            <label><input type="radio" name="touch-size" value="small"><span data-i18n>Small</span></label>
+            <label><input type="radio" name="touch-size" value="medium" checked><span data-i18n>Medium</span></label>
+            <label><input type="radio" name="touch-size" value="large"><span data-i18n>Large</span></label>
+          </div></fieldset>
+          <label for="touch-opacity" data-i18n>Opacity · %</label><div class="stepper"><button id="touch-opacity-down" type="button" aria-label="Decrease opacity">−</button><input id="touch-opacity" type="text" inputmode="numeric" role="spinbutton" aria-valuemin="20" aria-valuemax="100" autocomplete="off"><button id="touch-opacity-up" type="button" aria-label="Increase opacity">+</button></div>
+          <p id="touch-opacity-error" class="field-error" role="alert" hidden></p>
+          <label class="check"><input id="touch-vibrate" type="checkbox"><span><span data-i18n>Vibrate when a button is pressed</span> <small data-i18n>A short tap of the device’s vibration for each press, so you feel the buttons.</small></span></label>
+          <div class="actions layout-actions"><button id="edit-layout" class="secondary" type="button" data-i18n>Edit layout</button><button id="reset-layout" class="text-button" type="button" data-i18n>Reset layout</button></div>
+          <label class="check"><input id="motion-aim" type="checkbox"><span><span data-i18n>Aim with the motion sensor</span> <small data-i18n>Tilt the device to move the right stick, as with a DualSense’s motion aiming. It works alongside the right stick on screen.</small></span></label>
+          <label for="motion-sensitivity" data-i18n>Motion sensitivity</label><div class="stepper"><button id="motion-sensitivity-down" type="button" aria-label="Lower motion sensitivity">−</button><input id="motion-sensitivity" type="text" inputmode="numeric" role="spinbutton" aria-valuemin="1" aria-valuemax="10" autocomplete="off"><button id="motion-sensitivity-up" type="button" aria-label="Raise motion sensitivity">+</button></div>
+          <p id="motion-sensitivity-error" class="field-error" role="alert" hidden></p>
+        </div>
+        <details id="keys-section" class="keys-section" open><summary><span data-i18n>Keys</span></summary>
         <p class="fine-print" data-i18n>Choose a key, then press the new key or click a mouse button on it. Each action takes up to three. F1 always opens the controls guide and F2 releases the mouse.</p>
         <div id="keymap" class="keymap"></div>
-        <h3 class="dialog-heading" data-i18n>Controller</h3>
+        </details>
+        <div id="pad-section" class="controls-part"><h3 class="dialog-heading" data-i18n>Controller</h3>
         <p id="pad-status" class="fine-print" role="status" data-i18n>Looking for a controller…</p>
         <div id="pad-live" class="pad-live" hidden>
           <div class="pad-stick" role="img" aria-label="Left stick"><span id="pad-left"></span></div>
@@ -136,7 +154,7 @@
           <button id="pad-rumble" class="secondary" type="button" data-i18n>Test rumble</button>
         </div>
         <p class="fine-print" data-i18n>Each button of your controller sends the PS5 button chosen beside it, and its row lights up while you hold it. Buttons are named by where they sit, so the list fits a DualSense, an Xbox controller and a Switch controller alike. Sticks stay as they are.</p>
-        <div id="padmap" class="keymap"></div>
+        <div id="padmap" class="keymap"></div></div>
         <p id="controls-feedback" class="fine-print" role="status" aria-live="polite"></p>
         <div class="actions"><button id="save-controls" class="solid" type="submit" data-i18n>Save controls</button><button id="reset-controls" class="text-button" type="button" data-i18n>Reset keys</button><button id="reset-pad" class="text-button" type="button" data-i18n>Reset controller buttons</button></div>
       </form>
@@ -145,13 +163,14 @@
   <dialog id="app-settings-dialog" class="screen-dialog" aria-labelledby="app-settings-title">
     <form method="dialog" class="dialog-back"><button class="text-button" data-i18n>← Main menu</button></form>
     <div class="dialog-content">
-      <img class="section-logo" src="/brand/orbit-mark.png" alt="" width="64" height="64">
+      <img class="section-logo" src="brand/orbit-mark.png" alt="" width="64" height="64">
       <h2 id="app-settings-title" data-i18n>Settings</h2>
       <label for="language" data-i18n>Language</label><select id="language"><option value="" data-i18n>Same as this computer</option></select>
       <label class="check"><input id="update-check" type="checkbox"><span><span data-i18n>Check for updates</span> <small data-i18n>Once a day, Orbit Play asks GitHub for its latest version. Nothing about you or your PS5 is sent.</small></span></label>
       <p id="settings-versions" class="fine-print"></p>
     </div>
   </dialog>
+  <dialog id="layout-dialog" class="layout-dialog" aria-label="Edit layout"><iframe id="layout-frame" title="Edit layout"></iframe></dialog>
   <dialog id="replace-dialog" class="review-dialog" aria-labelledby="replace-title">
     <form method="dialog"><button class="close text-button" aria-label="Close Replace helper">✕</button></form>
     <h2 id="replace-title" data-i18n>Replace the PS5 helper</h2>

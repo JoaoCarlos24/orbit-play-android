@@ -1,0 +1,124 @@
+/* The Android player's layer: the on-screen controller, the Orbit menu, stream statistics, the
+   controls guide and text entry, in the Bit Press look of the app and the desktop player bar. */
+@font-face{font-family:Pixelify;src:url('fonts/PixelifySans.ttf') format('truetype');font-weight:400 700;font-display:block}
+:root{--ink:#352334;--surface:#30212f;--deep:#241923;--cream:#f4ebd4;--yellow:#f0ef64;--muted:#d1becd;--line:#776275;
+  --pad-alpha:.7;--pad-scale:1;color-scheme:dark;font-family:Pixelify,monospace;color:var(--cream)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:transparent;overscroll-behavior:none;
+  -webkit-user-select:none;user-select:none;touch-action:none}
+button,input{font:inherit;color:inherit;border-radius:0}
+button{cursor:pointer;border:0;background:none}
+[hidden]{display:none!important}
+
+/* A browser preview has no video under the page: a stand-in picture shows where it goes. */
+.stage{position:fixed;inset:0;display:none;background:#000}
+html[data-demo="true"] .stage{display:block}
+.stage-picture{position:absolute;inset:0;margin:auto;aspect-ratio:16/9;max-width:100%;max-height:100%;
+  background:radial-gradient(circle at 30% 20%,#5b4a7a 0,#241a33 45%,#0d0a14 100%);display:flex;align-items:flex-end;padding:3vmin 4vmin;overflow:hidden}
+.stage-picture:before{content:'';position:absolute;inset:0;background:
+  repeating-linear-gradient(90deg,#ffffff07 0 1px,transparent 1px 6vmin),repeating-linear-gradient(0deg,#ffffff07 0 1px,transparent 1px 6vmin)}
+.stage-picture span{position:relative;color:#ffffff30;font-size:5vmin;letter-spacing:.3vmin}
+html[data-picture="fill"] .stage-picture{aspect-ratio:auto;width:100%;height:100%}
+html[data-picture="stretch"] .stage-picture{aspect-ratio:auto;width:100%;height:100%}
+
+/* The controller. Each part sits at its centre (left/top in %), scaled by the size setting and
+   by Edit layout. Unpressed: ink with a cream line; pressed: yellow, as the menus' selection. */
+.pad{position:fixed;inset:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0);
+  opacity:var(--pad-alpha);transition:opacity .25s}
+.pad.away{opacity:0;pointer-events:none}
+.part{position:absolute;transform:translate(-50%,-50%) scale(calc(var(--pad-scale) * var(--s,1)));transform-origin:center}
+.key{display:grid;place-items:center;border:2px solid var(--cream);background:#352334b8;color:var(--cream);
+  font-size:3.4vmin;font-weight:600;box-shadow:.6vmin .6vmin 0 #17101899;line-height:1}
+.key.held,.dpad .key.held,.face .key.held{background:var(--yellow);border-color:var(--yellow);color:var(--ink);box-shadow:none;transform:translate(.4vmin,.4vmin)}
+.shoulder{width:15vmin;height:8.5vmin}
+.trigger{width:15vmin;height:10vmin;align-items:end;padding-bottom:1.2vmin}
+.trigger .fill{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--yellow);opacity:.35;pointer-events:none}
+.small{width:10vmin;height:7vmin;font-size:2.6vmin}
+.round{width:9vmin;height:9vmin;font-size:2.6vmin}
+.ps{width:10vmin;height:10vmin}
+.ps img{width:6vmin;height:6vmin;image-rendering:pixelated}
+.ps.held img{filter:brightness(.25)}
+.touchpad{width:34vmin;height:15vmin;border:2px dashed var(--line);background:#24192366;display:grid;place-items:center;
+  color:var(--muted);font-size:2.3vmin;text-align:center;padding:0 2vmin}
+.touchpad.held{border-style:solid;border-color:var(--yellow);color:var(--yellow)}
+.touchpad .finger{position:absolute;width:3vmin;height:3vmin;margin:-1.5vmin 0 0 -1.5vmin;background:var(--yellow);pointer-events:none}
+
+.dpad,.face{width:33vmin;height:33vmin}
+.dpad .key,.face .key{position:absolute;width:11.5vmin;height:11.5vmin}
+.dpad .at-up,.face .at-north{left:50%;top:0;translate:-50% 0}
+.dpad .at-down,.face .at-south{left:50%;bottom:0;translate:-50% 0}
+.dpad .at-left,.face .at-west{left:0;top:50%;translate:0 -50%}
+.dpad .at-right,.face .at-east{right:0;top:50%;translate:0 -50%}
+.dpad .key svg{width:4vmin;height:4vmin}
+.key .icon{width:3.6vmin;height:3.6vmin;fill:none;stroke:currentColor;stroke-width:1.6;shape-rendering:crispEdges}
+.face .key{border-radius:50%}
+.face .key svg{width:5.6vmin;height:5.6vmin;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:miter;shape-rendering:crispEdges}
+
+.stick{width:31vmin;height:31vmin;border:2px solid var(--cream);border-radius:50%;background:#24192388;
+  box-shadow:inset 0 0 0 1.2vmin #35233466}
+.stick:before{content:'';position:absolute;inset:30%;border:1px dashed #77627599;border-radius:50%}
+.knob{position:absolute;left:50%;top:50%;width:13vmin;height:13vmin;margin:-6.5vmin 0 0 -6.5vmin;border:2px solid var(--cream);
+  background:var(--ink);box-shadow:.6vmin .6vmin 0 #17101899;display:grid;place-items:center;color:var(--muted);font-size:3.4vmin}
+.stick.held{border-color:var(--yellow)}
+.stick.held .knob{background:var(--yellow);border-color:var(--yellow);color:var(--ink);box-shadow:none}
+
+/* Edit layout: every part shows its frame and can be moved. */
+html[data-mode="edit"] .pad{opacity:1}
+html[data-mode="edit"] .part{outline:2px dashed var(--yellow);outline-offset:1vmin}
+html[data-mode="edit"] .part.moving{outline-style:solid}
+html[data-mode="edit"] body{background:radial-gradient(circle at 50% 40%,#3e2a3d,#120c14)}
+html[data-mode="edit"] .orbit{display:none}
+.editbar{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);width:min(40vw,520px);
+  background:var(--surface);border:1px solid var(--line);padding:1.6vmin 2.4vmin;box-shadow:4px 4px 0 #171018;text-align:center;z-index:6}
+.editbar p{margin:0 0 1.4vmin;font-family:system-ui,sans-serif;font-size:max(12px,2.3vmin);line-height:1.45;color:var(--muted)}
+.edit-actions{display:flex;justify-content:center;gap:2vmin;flex-wrap:wrap}
+
+/* The Orbit button: the app's mark, top centre, opening the menu that is the desktop's player bar. */
+.orbit{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0) + 1.2vmin);transform:translateX(-50%);width:9vmin;height:9vmin;
+  min-width:44px;min-height:44px;display:grid;place-items:center;background:#241923cc;border:1px solid var(--line);z-index:4}
+.orbit img{width:62%;height:62%;object-fit:contain}
+.orbit:active,.orbit[aria-expanded="true"]{border-color:var(--yellow)}
+
+.menu{position:fixed;inset:0;z-index:5;background:#160f19e6;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:max(3vmin,env(safe-area-inset-top,0)) max(4vw,env(safe-area-inset-right,0)) max(3vmin,env(safe-area-inset-bottom,0)) max(4vw,env(safe-area-inset-left,0));gap:3vmin}
+.menu-head{display:flex;align-items:center;gap:2vmin;width:min(100%,900px)}
+.now{color:var(--yellow);font-size:max(15px,3vmin);letter-spacing:.2vmin}
+.menu-user{margin-left:auto;color:var(--muted);font-size:max(14px,2.6vmin)}
+.menu-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1.6vmin;width:min(100%,900px)}
+.menu-grid button,.ghost{border:1px solid var(--line);padding:1.6vmin 1vmin;min-height:48px;font-size:max(14px,2.7vmin);background:#241923;
+  display:flex;align-items:center;justify-content:center;text-align:center;gap:1vmin;line-height:1.15}
+.menu-grid button:active,.ghost:active,.menu-grid button.on{border-color:var(--yellow);color:var(--yellow)}
+.menu-grid button.on:before{content:'['}.menu-grid button.on:after{content:']'}
+.menu-grid .stop{color:var(--ink);background:var(--cream);border-color:var(--cream)}
+.resume{background:var(--yellow);color:var(--ink);border:1px solid var(--yellow);padding:1.6vmin 3vmin;min-height:48px;font-size:max(15px,2.9vmin);
+  font-weight:600;box-shadow:4px 4px 0 #171018}
+.resume:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #171018;background:var(--cream)}
+
+.notice{position:fixed;left:50%;top:60vh;transform:translateX(-50%);margin:0;padding:1.2vmin 2.4vmin;background:var(--surface);
+  border:1px solid var(--yellow);color:var(--yellow);font-size:max(15px,3vmin);letter-spacing:.2vmin;z-index:4;white-space:nowrap}
+.stats{position:fixed;left:50%;transform:translateX(-50%);top:37vh;margin:0;padding:1.4vmin 2vmin;
+  background:#160f19cc;border:1px solid var(--line);font:600 max(11px,2.2vmin)/1.5 ui-monospace,monospace;color:var(--cream);z-index:3;pointer-events:none}
+
+.guide{position:fixed;inset:0;z-index:6;display:grid;place-items:center;overflow:auto;
+  background:url('brand/bitpress-left.png') left -2vw center/auto 100% no-repeat,url('brand/bitpress-right.png') right -2vw center/auto 100% no-repeat,var(--ink);
+  padding:max(3vmin,env(safe-area-inset-top,0)) max(14vw,env(safe-area-inset-right,0)) max(3vmin,env(safe-area-inset-bottom,0)) max(16vw,env(safe-area-inset-left,0))}
+.guide-card{width:min(100%,980px)}
+.eyebrow{color:var(--yellow);font-size:max(13px,2.4vmin);margin:0 0 1vmin;letter-spacing:.3vmin}
+.guide h1{margin:0 0 1.6vmin;font-size:max(26px,6vmin);line-height:1}
+.guide-groups{display:grid;grid-template-columns:1fr 1fr;gap:1vmin 5vmin;margin-bottom:3vmin}
+.guide-groups h2{grid-column:span 1;font-size:max(13px,2.4vmin);color:var(--muted);margin:1vmin 0;letter-spacing:.2vmin}
+.guide-row{display:flex;justify-content:space-between;gap:2vmin;border-bottom:1px solid #77627566;padding:.5vmin 0;font-size:max(12px,2.3vmin)}
+.guide-row b{color:var(--yellow);font-weight:600;text-align:right}
+
+.text-entry{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0) + 3vmin);transform:translateX(-50%);width:min(80vw,640px);z-index:6;
+  background:var(--surface);border:1px solid var(--line);padding:2.4vmin;box-shadow:4px 4px 0 #171018}
+.text-entry label{display:block;color:var(--yellow);margin-bottom:1.4vmin;font-size:max(14px,2.6vmin)}
+.text-entry input{width:100%;height:48px;border:1px solid var(--line);background:var(--deep);padding:0 14px;font:600 18px system-ui,sans-serif;-webkit-user-select:text;user-select:text}
+.text-entry input:focus{outline:0;border-color:var(--cream)}
+.text-actions{display:flex;gap:2vmin;margin-top:2vmin;flex-wrap:wrap}
+
+/* Held upright, the player asks to be turned; the app locks landscape, so this is for previews. */
+@media (orientation:portrait){
+  .menu-grid{grid-template-columns:repeat(2,1fr)}
+  .guide-groups{grid-template-columns:1fr}
+}

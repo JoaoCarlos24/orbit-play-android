@@ -11,7 +11,7 @@ import locale
 import os
 import threading
 
-from .runtime import ROOT
+from .runtime import ANDROID, ROOT
 
 # Each language under its own name, in the order the interface lists them.
 LANGUAGES = (
@@ -68,15 +68,24 @@ def folder():
     return bundled if bundled.is_dir() else ROOT.parent / 'i18n'
 
 
-def catalogue(code):
-    """A language's phrases, or none for English and for a file that is missing or broken."""
-    if code == 'en' or code not in CODES:
-        return {}
+def _read(path):
     try:
-        table = json.loads((folder() / f'{code}.json').read_text(encoding='utf-8'))
+        table = json.loads(path.read_text(encoding='utf-8'))
     except (OSError, ValueError):
         return {}
     return {key: value for key, value in table.items() if isinstance(value, str)} if isinstance(table, dict) else {}
+
+
+def catalogue(code, android=None):
+    """A language's phrases, or none for English and for a file that is missing or broken.
+    On Android the Android wording (i18n/android/<code>.json, see tools/android-i18n.py)
+    comes first: "this device" for "this computer", the on-screen controller and so on."""
+    if code not in CODES:
+        return {}
+    table = {} if code == 'en' else _read(folder() / f'{code}.json')
+    if ANDROID if android is None else android:
+        table.update(_read(folder() / 'android' / f'{code}.json'))
+    return table
 
 
 def set_language(code):

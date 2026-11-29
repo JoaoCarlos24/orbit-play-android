@@ -4,6 +4,11 @@ from pathlib import Path
 import sys
 
 ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
+# The Android app runs this package inside its own process (Chaquopy); the
+# player, controller and file saving are the app's own, reached through the
+# bridge in android.py. ORBIT_PLAY_PLATFORM=android tries the same on a computer.
+ANDROID = hasattr(sys, "getandroidapilevel") or os.environ.get("ORBIT_PLAY_PLATFORM") == "android"
+PLATFORM = "android" if ANDROID else sys.platform
 
 
 def engine_command():

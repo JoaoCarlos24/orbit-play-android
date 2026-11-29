@@ -1,0 +1,34 @@
+const {chromium, devices} = require('playwright');
+(async () => {
+  const out = process.argv[2], base = 'http://127.0.0.1:8765/app/';
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({...devices['Pixel 7 landscape'], deviceScaleFactor: 2});
+  const page = await ctx.newPage(); const errors = []; page.on('pageerror', e => errors.push(e.message));
+  await page.goto(base + 'player.html?platform=android'); await page.waitForTimeout(1500);
+  await page.screenshot({path: out + 'p1-player.png'});
+  const cdp = await ctx.newCDPSession(page);
+  const box = async sel => page.$eval(sel, el => { const r = el.getBoundingClientRect(); return {x: r.left + r.width/2, y: r.top + r.height/2, w: r.width, h: r.height}; });
+  const st = await box('[data-part="left_stick"] .stick'), cr = await box('[data-button="cross"]'), r2 = await box('[data-button="r2"]');
+  await cdp.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{x: st.x, y: st.y, id: 1}]});
+  await cdp.send('Input.dispatchTouchEvent', {type: 'touchMove', touchPoints: [{x: st.x + st.w*.3, y: st.y - st.h*.35, id: 1}]});
+  await cdp.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{x: st.x + st.w*.3, y: st.y - st.h*.35, id: 1}, {x: cr.x, y: cr.y, id: 2}, {x: r2.x, y: r2.y, id: 3}]});
+  await page.waitForTimeout(150); await page.screenshot({path: out + 'p2-pressed.png'});
+  await cdp.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
+  await page.tap('#orbit'); await page.waitForTimeout(250); await page.screenshot({path: out + 'p3-menu.png'});
+  await page.tap('#picture'); await page.tap('#picture'); await page.tap('#stats-button'); await page.tap('#resume'); await page.waitForTimeout(150);
+  await page.screenshot({path: out + 'p4-fill-stats.png'});
+  await page.tap('#orbit'); await page.tap('#guide-button'); await page.waitForTimeout(250); await page.screenshot({path: out + 'p5-guide.png'});
+  await page.tap('#guide-close'); await page.tap('#orbit'); await page.tap('#keyboard'); await page.keyboard.type('Astro Rally'); await page.waitForTimeout(200);
+  await page.screenshot({path: out + 'p6-text.png'});
+  const edit = await ctx.newPage(); edit.on('pageerror', e => errors.push(e.message));
+  await edit.goto(base + 'player.html?platform=android#' + encodeURIComponent(JSON.stringify({mode: 'edit', layout: {face: {x: .84, y: .58, scale: 1.2}}, size: 'medium', opacity: 70})));
+  await edit.waitForTimeout(1200); await edit.screenshot({path: out + 'p7-edit.png'});
+  // Tablet, upright, main menu.
+  const tab = await browser.newContext({...devices['Galaxy Tab S4'], deviceScaleFactor: 1});
+  const tp = await tab.newPage(); tp.on('pageerror', e => errors.push(e.message));
+  await tp.goto(base + 'index.html?platform=android'); await tp.waitForTimeout(1500); await tp.screenshot({path: out + 't1-tablet.png'});
+  const tabL = await browser.newContext({...devices['Galaxy Tab S4 landscape'], deviceScaleFactor: 1});
+  const tl = await tabL.newPage(); await tl.goto(base + 'index.html?platform=android'); await tl.waitForTimeout(1500); await tl.screenshot({path: out + 't2-tablet-landscape.png'});
+  console.log('errors:', JSON.stringify(errors));
+  await browser.close();
+})();

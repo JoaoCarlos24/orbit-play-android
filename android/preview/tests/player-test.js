@@ -1,0 +1,67 @@
+const {chromium, devices} = require('playwright');
+const assert = require('assert');
+(async () => {
+  const base = process.argv[2], out = process.argv[3];
+  const browser = await chromium.launch();
+  const dev = devices['Pixel 7 landscape'];
+  const ctx = await browser.newContext({...dev, deviceScaleFactor: 1, userAgent: dev.userAgent + ' OrbitPlayAndroid/0.8.1'});
+  const page = await ctx.newPage();
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  await page.goto(base); await page.waitForTimeout(1200);          // stores the session token
+  await page.goto(base.split('#')[0] + 'player.html?platform=android'); await page.waitForTimeout(1500);
+  await page.screenshot({path: out + '-player.png'});
+  await page.tap('#orbit'); await page.waitForTimeout(300);
+  await page.screenshot({path: out + '-menu.png'});
+  await page.tap('#picture'); await page.tap('#stats-button'); await page.tap('#resume'); await page.waitForTimeout(200);
+  await page.screenshot({path: out + '-picture-stats.png'});
+  await page.tap('#orbit'); await page.tap('#guide-button'); await page.waitForTimeout(300);
+  await page.screenshot({path: out + '-guide.png'});
+  await page.tap('#guide-close');
+  await page.tap('#orbit'); await page.tap('#keyboard'); await page.waitForTimeout(300);
+  await page.screenshot({path: out + '-text.png'});
+
+  // Functional: a stub bridge records what reaches the app.
+  const p2 = await ctx.newPage(); p2.on('pageerror', e => errors.push(e.message));
+  await p2.addInitScript(() => { window.sent = []; window.commands = []; window.ev=[]; for (const t of ['pointerdown','pointermove','pointerup','pointercancel']) addEventListener(t, e=>window.ev.push(t+':'+e.pointerId+':'+(e.target.className||'').toString().slice(0,12)), true); window.OrbitAndroid = {
+    controller: s => window.sent.push(JSON.parse(s)), command: c => window.commands.push(c), vibrate(){}, token: () => sessionStorage.getItem('orbit-play-session') || '' }; });
+  await p2.bringToFront();   await p2.goto(base.split('#')[0] + 'player.html?platform=android'); await p2.waitForTimeout(1200);
+  const cdp = await ctx.newCDPSession(p2);
+  const box = async sel => p2.$eval(sel, el => { const r = el.getBoundingClientRect(); return {x: r.left + r.width/2, y: r.top + r.height/2, w: r.width, h: r.height}; });
+  const last = () => p2.evaluate(() => { const s = window.sent[window.sent.length-1]; return s; });
+  const touch = (type, points) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: points.map((p, i) => ({x: p.x, y: p.y, id: p.id ?? i}))});
+  const dpad = await box('[data-part="dpad"] .dpad'), stick = await box('[data-part="left_stick"] .stick'), cross = await box('[data-button="cross"]');
+  // Diagonal up-right on the d-pad with one thumb, the left stick fully right with another, cross with a third.
+  await touch('touchStart', [{x: dpad.x + dpad.w*.42, y: dpad.y - dpad.h*.42, id: 1}]);
+  await touch('touchStart', [{x: dpad.x + dpad.w*.42, y: dpad.y - dpad.h*.42, id: 1}, {x: stick.x, y: stick.y, id: 2}]);
+  await touch('touchMove', [{x: dpad.x + dpad.w*.42, y: dpad.y - dpad.h*.42, id: 1}, {x: stick.x + stick.w, y: stick.y, id: 2}]);
+  await touch('touchStart', [{x: dpad.x + dpad.w*.42, y: dpad.y - dpad.h*.42, id: 1}, {x: stick.x + stick.w, y: stick.y, id: 2}, {x: cross.x, y: cross.y, id: 3}]);
+  await p2.waitForTimeout(100);
+  assert.deepStrictEqual(s.buttons.sort(), ['cross', 'right', 'up']);
+  assert.deepStrictEqual(s.left, [1, 0]);
+  await p2.screenshot({path: out + '-pressed.png'});
+  // Sliding the d-pad thumb down to the left lets up and right go.
+  await touch('touchMove', [{x: dpad.x - dpad.w*.42, y: dpad.y + dpad.h*.42, id: 1}, {x: stick.x + stick.w, y: stick.y, id: 2}, {x: cross.x, y: cross.y, id: 3}]);
+  await p2.waitForTimeout(100); s = await last();
+  assert.deepStrictEqual(s.buttons.sort(), ['cross', 'down', 'left']);
+  await touch('touchEnd', []); await p2.waitForTimeout(100); s = await last();
+  assert.deepStrictEqual(s.buttons, []); assert.deepStrictEqual(s.left, [0, 0]);
+  // A tap on the touchpad sends a finger and a click.
+  const tp = await box('.touchpad');
+  await touch('touchStart', [{x: tp.x, y: tp.y, id: 5}]); await p2.waitForTimeout(60);
+  s = await last(); assert.strictEqual(s.touches.length, 1); assert.ok(Math.abs(s.touches[0].x - 960) < 30, JSON.stringify(s.touches));
+  await touch('touchEnd', []); await p2.waitForTimeout(60);
+  const clicked = await p2.evaluate(() => window.sent.some(s => s.buttons.includes('touchpad')));
+  assert.ok(clicked, 'touchpad click');
+  // R2 is analogue at full press.
+  const r2 = await box('[data-button="r2"]');
+  await touch('touchStart', [{x: r2.x, y: r2.y, id: 6}]); await p2.waitForTimeout(60); s = await last(); assert.strictEqual(s.r2, 1);
+  await touch('touchEnd', []); await p2.waitForTimeout(60); s = await last(); assert.strictEqual(s.r2, 0);
+  // A connected controller hides the on-screen one; menu commands reach the app.
+  await p2.evaluate(() => OrbitPlayer.update({controller: true}));
+  assert.ok(await p2.$eval('#pad', el => el.classList.contains('away')));
+  await p2.tap('#orbit'); await p2.tap('#mic'); await p2.tap('#mini'); await p2.tap('#stop');
+  assert.deepStrictEqual(await p2.evaluate(() => window.commands), ['mic', 'mini', 'stop']);
+  assert.strictEqual(await p2.evaluate(() => OrbitPlayer.back()), true);
+  console.log('player tests passed; errors:', JSON.stringify(errors));
+  await browser.close();
+})().catch(e => { console.error('FAILED', e.message); process.exit(1); });

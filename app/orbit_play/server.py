@@ -61,14 +61,23 @@ class Handler(BaseHTTPRequestHandler):
         public = {"/": ("index.html", "text/html; charset=utf-8"),
                   "/app.js": ("app.js", "text/javascript; charset=utf-8"),
                   "/style.css": ("style.css", "text/css; charset=utf-8"),
+                  "/platform.js": ("platform.js", "text/javascript; charset=utf-8"),
+                  "/android.css": ("android.css", "text/css; charset=utf-8"),
+                  "/player.html": ("player.html", "text/html; charset=utf-8"),
+                  "/player.js": ("player.js", "text/javascript; charset=utf-8"),
+                  "/player.css": ("player.css", "text/css; charset=utf-8"),
                   "/brand/orbit-mark.png": ("brand/orbit-mark.png", "image/png"),
                   "/brand/orbit-play-wordmark.png": ("brand/orbit-play-wordmark.png", "image/png"),
                   "/brand/bitpress-background.png": ("brand/bitpress-background.png", "image/png"),
+                  "/brand/bitpress-left.png": ("brand/bitpress-left.png", "image/png"),
+                  "/brand/bitpress-right.png": ("brand/bitpress-right.png", "image/png"),
                   "/fonts/PixelifySans.ttf": ("fonts/PixelifySans.ttf", "font/ttf")}
-        if not self.allowed(auth=self.path not in public):
+        # A page may carry a query (player.html?platform=android); the API never does.
+        page = self.path.split("?", 1)[0]
+        if not self.allowed(auth=page not in public):
             return
-        if self.path in public:
-            name, mime = public[self.path]
+        if page in public:
+            name, mime = public[page]
             self.reply(200, (ROOT / "web" / name).read_bytes(), mime)
         elif self.path == "/api/state":
             self.reply(200, self.server.service.snapshot())

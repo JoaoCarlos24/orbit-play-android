@@ -16,7 +16,7 @@ from . import i18n, link, loader, updater, updates
 from .controller_check import Probe
 from .helper import PORT as HELPER_PORT, FlowError, Helper, lan_address
 from .i18n import N_, tr
-from .runtime import ROOT, check_command, engine_command
+from .runtime import PLATFORM, ROOT, check_command, engine_command
 from .settings import defaults, validate
 
 # Firmware this beta has been checked on with real hardware. Others may work.
@@ -196,7 +196,8 @@ class Service:
                         update=self.update_available(), link=self.link_snapshot(),
                         self_update=self.update_target is not None and updater.package_tag() is not None,
                         consoles=self.consoles_snapshot(), autostart=self._autostart_state(),
-                        games=list(self.games or []), game=self._chosen_game(), language=i18n.language())
+                        games=list(self.games or []), game=self._chosen_game(), language=i18n.language(),
+                        platform=PLATFORM)
 
     def record(self, operation, result, native=None, key=None, step=None, code=None):
         # Callers supply fixed identifiers, never exception text or connection data.
@@ -1562,7 +1563,7 @@ class Service:
         choice = self.saved.get('language')
         return {'language': i18n.language(), 'choice': choice if choice in i18n.CODES else '',
                 'right_to_left': i18n.right_to_left(), 'languages': [list(entry) for entry in i18n.LANGUAGES],
-                'catalogue': i18n.catalogue(i18n.language())}
+                'catalogue': i18n.catalogue(i18n.language()), 'platform': PLATFORM}
 
     # The controller check on the Controls screen: outside a stream, which reads the controller itself.
 

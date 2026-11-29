@@ -5,9 +5,15 @@ function syncWindowFocus() {
 window.addEventListener('focus', syncWindowFocus);
 window.addEventListener('blur', syncWindowFocus);
 syncWindowFocus();
-const token = location.hash.slice(1) || sessionStorage.getItem('orbit-play-session') || '';
-if (token) sessionStorage.setItem('orbit-play-session', token);
-history.replaceState(null, '', '/');
+// The Android app hands the token over its bridge; storage can be refused in a sandboxed frame.
+const session = {get(){try{return sessionStorage.getItem('orbit-play-session');}catch(error){return null;}}, set(value){try{sessionStorage.setItem('orbit-play-session',value);}catch(error){}}};
+const token = location.hash.slice(1) || (window.OrbitAndroid && window.OrbitAndroid.token && window.OrbitAndroid.token()) || session.get() || '';
+if (token) session.set(token);
+history.replaceState(null, '', location.pathname+location.search);
+// The Android app: its WebView names it in the user agent (see platform.js). The bridge, when there
+// is one, is the app's own object for what a page can't do there: saving a file, the back button.
+const ANDROID = document.documentElement.dataset.platform === 'android';
+const bridge = window.OrbitAndroid || null;
 let state = {stage:'find',busy:false}, pending = false, notice = '', loaded = false;
 // The interface language. The English text is the key, as in Orbit Store: a phrase without a
 // translation shows in English. t('…') translates; N('…') marks a text in a table that is
@@ -57,7 +63,7 @@ function showScreen(next) {
 }
 menuItems.forEach(item => {
   item.addEventListener('focus', () => selectMenu(item));
-  item.addEventListener('pointerenter', () => { if (!item.disabled) item.focus({preventScroll:true}); });
+  item.addEventListener('pointerenter', event => { if (!item.disabled && event.pointerType === 'mouse') item.focus({preventScroll:true}); });
 });
 document.addEventListener('keydown', event => {
   if (document.querySelector('dialog[open]')) return;
@@ -89,7 +95,7 @@ const descriptions = {
   reconnecting:[N('Restoring your stream'),N('Orbit Play checks the selected PS5 user before each retry. You can stop at any time.')]
 };
 async function api(path, body) {
-  const response = await fetch('/api/'+path, {method:body === undefined ? 'GET':'POST',headers:{Authorization:'Bearer '+token,...(body === undefined ? {}:{'Content-Type':'application/json'})},body:body === undefined ? undefined:JSON.stringify(body)});
+  const response = await fetch('api/'+path, {method:body === undefined ? 'GET':'POST',headers:{Authorization:'Bearer '+token,...(body === undefined ? {}:{'Content-Type':'application/json'})},body:body === undefined ? undefined:JSON.stringify(body)});
   const result = await response.json();
   if (!response.ok) throw new Error(result.message || t('The connection could not be completed.'));
   return result;
@@ -192,7 +198,7 @@ function render(next) {
   const stopLabels = {playing:N('Stop playing'),connecting:N('Stop connecting'),passcode:N('Stop connecting'),pairing:N('Stop pairing'),reconnecting:N('Stop reconnecting')};
   $('play').textContent=state.cancellable ? t(stopLabels[stage] || 'Stop') : t('Start playing');
   $('play').disabled=pending || (busy && !state.cancellable);
-  for(const id of ['find','launch','trust','primary','back','host','code','forget','manager-port','loader-port','autostart','game','power-off','away-off','link-server','link-code','away-code','anywhere-trust','anywhere-server','join','save-settings','resolution','fps','codec','bitrate','hardware-decoding','picture','sound','keyboard','remote-control','reconnect','rumble','triggers','haptics','save-controls']) $(id).disabled=busy;
+  for(const id of ['find','launch','trust','primary','back','host','code','forget','manager-port','loader-port','autostart','game','power-off','away-off','link-server','link-code','away-code','anywhere-trust','anywhere-server','join','save-settings','resolution','fps','codec','bitrate','hardware-decoding','picture','sound','keyboard','remote-control','reconnect','rumble','triggers','haptics','save-controls','touch','touch-size','touch-opacity','touch-vibrate','motion-aim','motion-sensitivity','edit-layout']) $(id).disabled=busy;
   $('send-passcode').disabled=pending;
   syncPickers();
   syncBitrate();
@@ -509,16 +515,27 @@ $('preparation-ack').addEventListener('change',()=>{$('confirm-preparation').dis
 $('cancel-preparation').addEventListener('click',()=>$('preparation-dialog').close());
 $('confirm-preparation').addEventListener('click',()=>{if(!$('preparation-ack').checked || !state.preparation)return;const kind=state.preparation.kind;$('preparation-dialog').close();act(kind,{confirmed:true});});
 $('review-restore').addEventListener('click',()=>review('restore'));
+// Saving a file: a download in a browser; on Android the system's own Save to… sheet, through the
+// bridge, which answers false when the person cancels it.
+async function saveFile(blob,name){
+  if(bridge && bridge.saveFile){
+    const bytes=new Uint8Array(await blob.arrayBuffer());let binary='';
+    for(let i=0;i<bytes.length;i+=32768) binary+=String.fromCharCode(...bytes.subarray(i,i+32768));
+    if(!bridge.saveFile(name,blob.type || 'application/octet-stream',btoa(binary))) throw new Error(t('Not saved.'));
+    return;
+  }
+  const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
 $('diagnostics').addEventListener('click',async()=>{
-  try{const data=await api('diagnostics');const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='orbit-play-diagnostics.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notice=t('Diagnostics exported without addresses, names, account IDs, PINs or pairing keys.');feedback(notice);}
+  try{const data=await api('diagnostics');await saveFile(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'orbit-play-diagnostics.json');notice=t('Diagnostics exported without addresses, names, account IDs, PINs or pairing keys.');feedback(notice);}
   catch(error){feedback(error.message,true);}
 });
 $('forget').addEventListener('click',async()=>{await act('forget');$('console-options').open=false;});
 $('download').addEventListener('click',async()=>{
   try{
-    const response=await fetch('/api/helper',{headers:{Authorization:'Bearer '+token}});
+    const response=await fetch('api/helper',{headers:{Authorization:'Bearer '+token}});
     if(!response.ok){const data=await response.json();throw new Error(data.message);}
-    const url=URL.createObjectURL(await response.blob());const link=document.createElement('a');link.href=url;link.download='orbit-play.elf';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    await saveFile(await response.blob(),'orbit-play.elf');
     notice=t('Saved orbit-play.elf. You only need it to run the helper yourself: Console setup → Start helper on PS5 sends it for you.');feedback(notice);
   }catch(error){feedback(error.message,true);}
 });
@@ -666,6 +683,11 @@ $('controls').addEventListener('click',async()=>{
   const settings=state.settings || {};
   keymap=copyKeymap(settings.keys || controlsInfo.defaults);capture=null;
   $('mouse-aim').checked=settings.mouse_aim===true;$('sensitivity').value=settings.mouse_sensitivity || 5;
+  $('touch').checked=settings.touch!==false;setChoice('touch-size',settings.touch_size || 'medium');
+  $('touch-opacity').value=settings.touch_opacity || 70;$('touch-vibrate').checked=settings.touch_vibrate!==false;
+  $('motion-aim').checked=settings.motion_aim===true;$('motion-sensitivity').value=settings.motion_sensitivity || 5;
+  touchLayout=JSON.parse(JSON.stringify(settings.touch_layout || {}));
+  for(const stepper of steppers) {fieldError(stepper.id);stepper.sync();}
   padmap={...padUsual(),...(settings.pad || {})};
   fieldError('sensitivity');syncSensitivity();controlsNote('');renderKeymap();renderPadmap();
   $('controls-dialog').showModal();
@@ -680,9 +702,64 @@ $('controls-form').addEventListener('submit',async event=>{
   if(pending || state.busy){controlsNote(t('Controls can be saved once the current operation ends.'));return;}
   const sensitivity=Number($('sensitivity').value);
   if(!fieldError('sensitivity',Number.isInteger(sensitivity) && sensitivity>=1 && sensitivity<=10?'':t('Choose a sensitivity from 1 to 10.'))) return;
-  await act('settings',{keys:keymap,mouse_aim:$('mouse-aim').checked,mouse_sensitivity:sensitivity,pad:padmap});
+  const opacity=Number($('touch-opacity').value), motion=Number($('motion-sensitivity').value);
+  if(!fieldError('touch-opacity',Number.isInteger(opacity) && opacity>=20 && opacity<=100?'':t('Choose an opacity from 20 to 100%.'))) return;
+  if(!fieldError('motion-sensitivity',Number.isInteger(motion) && motion>=1 && motion<=10?'':t('Choose a motion sensitivity from 1 to 10.'))) return;
+  await act('settings',{keys:keymap,mouse_aim:$('mouse-aim').checked,mouse_sensitivity:sensitivity,pad:padmap,
+    touch:$('touch').checked,touch_size:choice('touch-size'),touch_opacity:opacity,touch_vibrate:$('touch-vibrate').checked,
+    touch_layout:touchLayout,motion_aim:$('motion-aim').checked,motion_sensitivity:motion});
   controlsNote(state.error ? state.message : t('Controls saved for your next stream.'));
 });
+// The on-screen controller (Android): a stepper like the mouse sensitivity for its opacity and the
+// motion sensitivity, and Edit layout, which opens the player's own layout in a frame.
+let touchLayout={};
+function makeStepper(id,min,max,step,fallback){
+  const input=$(id), down=$(id+'-down'), up=$(id+'-up');
+  const stepper={id,sync(){
+    const value=Number(input.value);
+    down.disabled=input.disabled || value<=min; up.disabled=input.disabled || value>=max;
+    if(Number.isInteger(value) && value>=min && value<=max) input.setAttribute('aria-valuenow',String(value)); else input.removeAttribute('aria-valuenow');
+  }};
+  const move=direction=>{const value=Number(input.value);input.value=Math.min(max,Math.max(min,(Number.isInteger(value)?Math.round(value/step)*step:fallback)+direction*step));fieldError(id);stepper.sync();};
+  input.addEventListener('input',()=>{fieldError(id);stepper.sync();});
+  down.addEventListener('click',()=>move(-1));up.addEventListener('click',()=>move(1));
+  input.addEventListener('keydown',event=>{if(['ArrowUp','ArrowDown'].includes(event.key)){event.preventDefault();move(event.key==='ArrowUp'?1:-1);}});
+  return stepper;
+}
+const steppers=[makeStepper('touch-opacity',20,100,10,70),makeStepper('motion-sensitivity',1,10,1,5)];
+$('edit-layout').addEventListener('click',()=>{
+  const settings=state.settings || {};
+  const options={mode:'edit',layout:touchLayout,size:choice('touch-size'),opacity:Number($('touch-opacity').value) || 70};
+  $('layout-frame').src='player.html?platform=android#'+encodeURIComponent(JSON.stringify({...options,language:settings.language}));
+  $('layout-dialog').showModal();
+});
+window.addEventListener('message',event=>{
+  if(event.source!==$('layout-frame').contentWindow || !event.data || event.data.type!=='layout') return;
+  if(event.data.layout) {touchLayout=event.data.layout;controlsNote(t('Layout saved for your next stream.'));}
+  $('layout-dialog').close();$('layout-frame').src='about:blank';
+});
+$('reset-layout').addEventListener('click',()=>{touchLayout={};controlsNote(t('On-screen layout back as it comes. Save to keep it.'));});
+if(ANDROID){
+  // On a phone the on-screen controller comes first; the keyboard and the mouse, which few people
+  // connect, fold away under one heading.
+  $('keys-section').open=false;
+  $('keys-section').querySelector('summary').after($('mouse-section'));
+}
+// Android's back button and gesture: close what is open, then go back to the main menu. The app
+// asks with orbitBack() and leaves only when the answer is false.
+window.orbitBack=()=>{
+  if(capture){stopCapture();return true;}
+  const open=[...document.querySelectorAll('dialog[open]')].pop();
+  if(open){
+    if(open.id==='layout-dialog') $('layout-frame').contentWindow.postMessage({type:'back'},'*');
+    else open.close();
+    return true;
+  }
+  const picker=pickers.find(p=>!p.list.hidden);
+  if(picker){picker.close();return true;}
+  if(screen!=='home'){showScreen('home');return true;}
+  return false;
+};
 // Settings on the main menu: the language (the page loads again in it) and the update check.
 $('app-settings').addEventListener('click',()=>{$('app-settings-dialog').showModal();render(state);});
 $('language').addEventListener('change',async()=>{if(await immediate('language',{code:$('language').value})) location.reload();});
