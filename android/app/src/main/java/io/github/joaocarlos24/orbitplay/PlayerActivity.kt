@@ -193,7 +193,8 @@ class PlayerActivity : Activity() {
         stopping = true
         val ending = session
         session = null
-        ending?.let { s -> runCatching { s.setSurface(null) }; Thread { runCatching { s.stop(); s.dispose() } }.start() }
+        // Nothing of it on the main thread: letting the decoder go waits for Chiaki's threads.
+        ending?.let { s -> Thread { runCatching { s.stop() }; runCatching { s.dispose() } }.start() }
         engine?.player = null
         // As the desktop worker: 0 when the person closed the player, 2 when the PS5 ended it.
         engine?.exit(when (quit) { null -> 0; 1 -> 1; else -> 2 })

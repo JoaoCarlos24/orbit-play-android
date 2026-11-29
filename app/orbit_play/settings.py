@@ -11,7 +11,7 @@ DEFAULTS = {"resolution": 720, "fps": 60, "bitrate": 10000, "reconnect": True,
             "keyboard": True, "remote_control": False, "power_off": False, "fullscreen": False,
             "mouse_aim": False, "mouse_sensitivity": 5, "keys": default_keymap(), "pad": default_pad(),
             # Android: the on-screen controller and aiming with the motion sensor.
-            "touch": True, "touch_size": "medium", "touch_opacity": 70, "touch_vibrate": True, "touch_screen_pad": True,
+            "touch": True, "touch_size": "medium", "touch_opacity": 50, "touch_vibrate": True, "touch_screen_pad": True,
             "touch_layout": {}, "motion_aim": False, "motion_sensitivity": 5}
 CODECS = ("h264", "hevc")
 RUMBLE = ("off", "weak", "normal", "strong")

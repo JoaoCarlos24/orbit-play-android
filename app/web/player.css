@@ -124,3 +124,22 @@ html[data-mode="edit"] .orbit{display:none}
   .menu-grid{grid-template-columns:repeat(2,1fr)}
   .guide-groups{grid-template-columns:1fr}
 }
+
+/* The on-screen controller, see-through: thin light outlines and line icons over the game, so the
+   picture shows through; a press fills the button with light. */
+.key,.stick,.knob,.touchpad{background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.55);box-shadow:none;color:rgba(255,255,255,.85)}
+.key{border-radius:2.2vmin;font-family:system-ui,sans-serif;font-weight:600}
+.face .key,.round,.ps,.small{border-radius:50%}
+.small{width:8.5vmin;height:8.5vmin}
+.shoulder,.trigger{border-radius:2.6vmin}
+.dpad .key{border-radius:1.6vmin}
+.stick{background:rgba(255,255,255,.04);box-shadow:none}
+.stick:before{border:0}
+.knob{border-radius:50%;background:rgba(255,255,255,.14);color:transparent}
+.touchpad{border-style:solid;border-color:rgba(255,255,255,.3);border-radius:2vmin;background:rgba(255,255,255,.03);color:rgba(255,255,255,.4)}
+.key.held,.dpad .key.held,.face .key.held,.stick.held .knob{background:rgba(255,255,255,.38);border-color:#fff;color:#fff;transform:none;box-shadow:none}
+.stick.held{border-color:#fff}
+.touchpad.held{border-color:rgba(255,255,255,.7);color:#fff}
+.trigger .fill{background:#fff;opacity:.25}
+.ps img{filter:grayscale(1) brightness(2.2);opacity:.85}
+.face .key svg{stroke-width:1.8}

@@ -75,7 +75,7 @@ const PART_HTML = {
   ps: '<div class="key ps" data-button="ps" aria-label="PS button"><img src="brand/orbit-mark.png" alt=""></div>',
 };
 
-let settings = {touch: true, touch_size: 'medium', touch_opacity: 70, touch_vibrate: true, touch_layout: {}, picture: 'fit', sound: true};
+let settings = {touch: true, touch_size: 'medium', touch_opacity: 50, touch_vibrate: true, touch_layout: {}, picture: 'fit', sound: true};
 let layout = {};
 const parts = {};
 function place(name) {

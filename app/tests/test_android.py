@@ -51,7 +51,7 @@ class AndroidSettingsTests(unittest.TestCase):
         value = settings.validate({})
         self.assertTrue(value['touch'])
         self.assertTrue(value['touch_screen_pad'])
-        self.assertEqual((value['touch_size'], value['touch_opacity'], value['motion_sensitivity']), ('medium', 70, 5))
+        self.assertEqual((value['touch_size'], value['touch_opacity'], value['motion_sensitivity']), ('medium', 50, 5))
         self.assertFalse(value['motion_aim'])
         self.assertEqual(value['touch_layout'], {})
 
