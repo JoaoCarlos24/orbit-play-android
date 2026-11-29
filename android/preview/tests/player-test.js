@@ -82,6 +82,24 @@ const assert = require('assert');
   await p2.tap('#orbit'); await p2.tap('#mic'); await p2.tap('#mini'); await p2.tap('#stop');
   assert.deepStrictEqual(await p2.evaluate(() => window.commands), ['mic', 'mini', 'stop']);
   assert.strictEqual(await p2.evaluate(() => OrbitPlayer.back()), true);
+  // Edit layout from the player's own menu: drag the face buttons, Done hands the layout to the app.
+  await p2.evaluate(() => { window.layouts = []; OrbitAndroid.layout = j => window.layouts.push(JSON.parse(j)); OrbitPlayer.update({controller: {connected: false}}); });
+  await p2.evaluate(() => { if (!document.querySelector('#menu').hidden) OrbitPlayer.back(); });
+  await p2.tap('#orbit'); await p2.tap('#edit-layout'); await p2.waitForTimeout(100);
+  assert.strictEqual(await p2.evaluate(() => document.documentElement.dataset.mode), 'edit');
+  const face = await box('[data-part="face"]');
+  await touch('touchStart', [{x: face.x, y: face.y, id: 20}]);
+  await touch('touchMove', [{x: face.x - 80, y: face.y - 30, id: 20}]);
+  await touch('touchEnd', []);
+  await p2.tap('#edit-done'); await p2.waitForTimeout(100);
+  const saved = await p2.evaluate(() => window.layouts);
+  assert.strictEqual(saved.length, 1); assert.ok(saved[0].face.x < .875, JSON.stringify(saved));
+  assert.strictEqual(await p2.evaluate(() => document.documentElement.dataset.mode), 'play');
+  // The PS5 asks for text and closes it itself.
+  await p2.evaluate(() => { window.texts = []; OrbitAndroid.text = (v, d) => window.texts.push([v, d]); OrbitPlayer.askText(null, 'Astro'); });
+  assert.ok(await p2.$eval('#text', el => !el.hidden)); assert.strictEqual(await p2.$eval('#text-input', el => el.value), 'Astro');
+  await p2.evaluate(() => OrbitPlayer.closeText());
+  assert.ok(await p2.$eval('#text', el => el.hidden));
   console.log('player tests passed; errors:', JSON.stringify(errors));
   await browser.close();
-})().catch(e => { console.error('FAILED', e.message); process.exit(1); });
+})().catch(e => { console.error('FAILED', e.stack); process.exit(1); });

@@ -1,0 +1,14 @@
+{
+	"backtraceGraph" : 
+	{
+		"commands" : [],
+		"files" : [],
+		"nodes" : []
+	},
+	"installers" : [],
+	"paths" : 
+	{
+		"build" : "_deps/miniupnpc-build",
+		"source" : "/home/user/orbit-play-android/android/build/native-deps/miniupnp/miniupnpc"
+	}
+}

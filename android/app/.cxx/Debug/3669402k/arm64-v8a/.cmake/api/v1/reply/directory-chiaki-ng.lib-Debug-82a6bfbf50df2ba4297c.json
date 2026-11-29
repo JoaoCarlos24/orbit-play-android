@@ -1,0 +1,14 @@
+{
+	"backtraceGraph" : 
+	{
+		"commands" : [],
+		"files" : [],
+		"nodes" : []
+	},
+	"installers" : [],
+	"paths" : 
+	{
+		"build" : "chiaki-ng/lib",
+		"source" : "/home/user/orbit-play-android/android/third-party/chiaki-ng/lib"
+	}
+}

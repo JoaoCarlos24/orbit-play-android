@@ -30,6 +30,7 @@ android {
         externalNativeBuild {
             cmake {
                 arguments += listOf(
+                    "-DORBIT_CHIAKI_DIR=$chiaki", "-DORBIT_OPUS_DIR=${deps}/opus",
                     "-DCHIAKI_ENABLE_TESTS=OFF", "-DCHIAKI_ENABLE_CLI=OFF", "-DCHIAKI_ENABLE_GUI=OFF",
                     "-DCHIAKI_ENABLE_SETSU=OFF", "-DCHIAKI_ENABLE_ANDROID=ON", "-DCHIAKI_ENABLE_FFMPEG_DECODER=OFF",
                     "-DCHIAKI_ENABLE_PI_DECODER=OFF", "-DCHIAKI_LIB_ENABLE_OPUS=OFF",
@@ -46,7 +47,7 @@ android {
         }
     }
     buildFeatures { buildConfig = true; prefab = true }
-    externalNativeBuild { cmake { path = chiaki.resolve("CMakeLists.txt"); version = "3.22.1" } }
+    externalNativeBuild { cmake { path = rootDir.resolve("native/CMakeLists.txt"); version = "3.22.1" } }
     buildTypes {
         release {
             isMinifyEnabled = false

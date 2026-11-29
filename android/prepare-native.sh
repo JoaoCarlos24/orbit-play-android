@@ -10,6 +10,7 @@ git -C third-party/chiaki-ng submodule update --init --depth 1 third-party/nanop
 mkdir -p build/native-deps && cd build/native-deps
 [ -d openssl-1.1.1w ] || git clone -q --depth 1 --branch OpenSSL_1_1_1w https://github.com/openssl/openssl openssl-1.1.1w
 [ -d json-c ] || git clone -q --depth 1 --branch json-c-0.17-20230812 https://github.com/json-c/json-c json-c
+[ -d opus ] || git clone -q --depth 1 --branch v1.5.2 https://github.com/xiph/opus opus
 [ -d miniupnp ] || git clone -q --depth 1 --branch miniupnpc_2_2_8 https://github.com/miniupnp/miniupnp miniupnp
 if [ ! -f openssl-arm64/lib/libcrypto.a ]; then
   (cd openssl-1.1.1w && ANDROID_NDK_HOME="$NDK" PATH="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH" \

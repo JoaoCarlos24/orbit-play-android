@@ -74,3 +74,17 @@ class AndroidSettingsTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class AndroidLayoutTests(unittest.TestCase):
+    def test_a_layout_edited_in_the_player_is_saved_while_streaming(self):
+        import tempfile
+        from orbit_play.service import Service
+        from orbit_play.storage import Store
+        service = Service(Store(tempfile.mkdtemp()))
+        service.busy = True  # a stream is open
+        service.start('touch_layout', {'layout': {'face': {'x': .8, 'y': .6, 'scale': 1.1}}})
+        self.assertEqual(service.preferences['touch_layout']['face']['scale'], 1.1)
+        self.assertEqual(Service(Store(service.store.path)).preferences['touch_layout']['face']['x'], .8)
+        with self.assertRaises(FlowError):
+            service.start('touch_layout', {'layout': {'face': {'x': 3, 'y': .6, 'scale': 1}}})

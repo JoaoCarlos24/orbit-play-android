@@ -40,7 +40,7 @@ const assert = require('assert');
   await page.tap('#touch-opacity-up'); await page.tap('label:has(input[value="large"])');
   await page.tap('#save-controls'); await page.waitForTimeout(400);
   const saved = await page.evaluate(async () => (await (await fetch('api/state')).json()).settings);
-  assert.strictEqual(saved.touch_opacity, 80); assert.strictEqual(saved.touch_size, 'large');
+  assert.strictEqual(saved.touch_opacity, 60); assert.strictEqual(saved.touch_size, 'large');
   await page.evaluate(() => window.orbitBack());
   await page.tap('#app-settings'); await page.waitForTimeout(300);
   await page.screenshot({path: out + '11-settings.png'});

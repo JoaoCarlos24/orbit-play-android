@@ -14,8 +14,10 @@ const $ = id => document.getElementById(id);
 const bridge = window.OrbitAndroid || null;
 let options = {};
 try { options = JSON.parse(decodeURIComponent(location.hash.slice(1)) || '{}'); } catch (error) {}
-const EDIT = options.mode === 'edit';
-const DEMO = !bridge && !EDIT;
+// Edit layout: opened from Controls (mode=edit), or from the player's own menu during a stream.
+const FROM_CONTROLS = options.mode === 'edit';
+let EDIT = FROM_CONTROLS;
+const DEMO = !bridge && !FROM_CONTROLS;
 document.documentElement.dataset.mode = EDIT ? 'edit' : 'play';
 document.documentElement.dataset.demo = String(DEMO);
 
@@ -294,13 +296,14 @@ function command(name) {
   } else if (name === 'touch') { padHidden ? showPad() : hidePad(); openMenu(false); }
   else if (name === 'guide') { openMenu(false); openGuide(); }
   else if (name === 'keyboard') { openMenu(false); askText(t('TYPE ON THE PS5'), ''); }
+  else if (name === 'edit_layout') { openMenu(false); startEdit(); }
   else if (DEMO) {
     if (name === 'mic' || name === 'sound' || name === 'stats' || name === 'fullscreen') view[name] = !view[name];
     if (name === 'mini') notice(t('MINI PLAYER'));
     if (name === 'stop') notice(t('Stream ended. Ready when you are.'));
   }
   if (name === 'stats' && !DEMO) view.stats = !view.stats;
-  if (bridge && bridge.command && !['touch', 'guide', 'keyboard'].includes(name)) bridge.command(name);
+  if (bridge && bridge.command && !['touch', 'guide', 'keyboard', 'edit_layout'].includes(name)) bridge.command(name);
   // A preview tells the page around it, which stands in for the app.
   if (DEMO && window.top !== window) window.top.postMessage({type: 'orbit-preview-command', command: name}, '*');
   syncMenu();
@@ -397,12 +400,24 @@ pad.addEventListener('wheel', event => {
   place(name);
 }, {passive: false});
 function finishEdit(result) {
+  if (!FROM_CONTROLS) {
+    // In the player: keep it for this stream, and the app saves it for the next ones.
+    if (result) { settings.touch_layout = result; if (bridge && bridge.layout) bridge.layout(JSON.stringify(result)); notice(t('Layout saved for your next stream.')); }
+    EDIT = false; document.documentElement.dataset.mode = 'play'; $('editbar').hidden = true;
+    applySettings(); return;
+  }
   if (bridge && bridge.layout) bridge.layout(result ? JSON.stringify(result) : '');
   else if (parent !== window) parent.postMessage({type: 'layout', layout: result}, '*');
 }
-$('edit-done').addEventListener('click', () => finishEdit(layout));
-$('edit-reset').addEventListener('click', () => { layout = {}; for (const name in parts) place(name); });
-$('edit-cancel').addEventListener('click', () => finishEdit(null));
+function startEdit() {
+  releaseAll(); showPad(); EDIT = true;
+  document.documentElement.dataset.mode = 'edit'; $('editbar').hidden = false;
+}
+// Answered on release: right after a drag the browser may hold back the click.
+const onRelease = (id, fn) => $(id).addEventListener('pointerup', event => { event.preventDefault(); fn(); });
+onRelease('edit-done', () => finishEdit(layout));
+onRelease('edit-reset', () => { layout = {}; for (const name in parts) place(name); });
+onRelease('edit-cancel', () => finishEdit(null));
 window.addEventListener('message', event => { if (event.data && event.data.type === 'back' && EDIT) finishEdit(null); });
 
 // ---- What the app tells the page.
@@ -424,6 +439,8 @@ window.OrbitPlayer = {
     syncMenu();
   },
   askText,
+  closeText() { $('text').hidden = true; $('text-input').blur(); },
+  command,
   // Android's back button: close what is open, else open the menu; the stream never ends by it.
   back() {
     if (EDIT) { finishEdit(null); return true; }
@@ -435,8 +452,8 @@ window.OrbitPlayer = {
 
 async function start() {
   build();
-  if (EDIT) {
-    settings = {...settings, touch_size: options.size || 'medium', touch_opacity: options.opacity || 70, touch_layout: options.layout || {}};
+  if (FROM_CONTROLS) {
+    settings = {...settings, touch_size: options.size || 'medium', touch_opacity: options.opacity || 50, touch_layout: options.layout || {}};
     $('editbar').hidden = false;
   }
   try {
@@ -444,13 +461,13 @@ async function start() {
     catalogue = info.catalogue || {};
     document.documentElement.lang = info.language;
   } catch (error) {}
-  if (!EDIT) try {
+  if (!FROM_CONTROLS) try {
     const state = await api('state');
     settings = {...settings, ...(state.settings || {})};
     view.user = state.user || ''; view.sound = settings.sound !== false; view.fullscreen = settings.fullscreen !== false;
   } catch (error) {}
   translatePage(); applySettings();
-  if (!EDIT && settings.touch === false) hidePad();
+  if (!FROM_CONTROLS && settings.touch === false) hidePad();
   if (DEMO) {
     view.user = view.user || 'Player 1';
     $('stats').textContent = '60 fps · ' + t('Frame time') + ' 4.2 ms\n' + t('Packet loss') + ' 0.0 %\nH.264 · 720p · 10 Mbps\n' + t('Decoder') + ' MediaCodec';

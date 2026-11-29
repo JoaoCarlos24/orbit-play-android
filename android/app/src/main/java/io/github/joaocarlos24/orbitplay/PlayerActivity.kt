@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.util.Log
 import android.util.Rational
 import android.view.Gravity
+import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.SurfaceHolder
@@ -51,6 +52,19 @@ class PlayerActivity : Activity() {
     private var connected = false
     private var pad: Controllers.Pad? = null
     private var touch = ControllerState()
+    private var ptr = 0L
+    private var keys: Keys? = null
+    private val mic = Microphone()
+    private var micOn = false
+    private var micStarted = false
+    private var sound = true
+    private var typing = false
+    private var phoneAim: PhoneAim? = null
+    private var padMotion: PadMotion? = null
+    @Volatile private var motion: FloatArray? = null
+    private var mouseX = 0f; private var mouseY = 0f
+    private var mouseHeld = false
+    private val decay = android.os.Handler(android.os.Looper.getMainLooper())
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -62,6 +76,8 @@ class PlayerActivity : Activity() {
         settings = request.optJSONObject("settings") ?: JSONObject()
         picture = settings.optString("picture", "fit")
         pad = Controllers.Pad(settings.optJSONObject("pad"))
+        keys = Keys(settings.optJSONObject("keys"))
+        sound = settings.optBoolean("sound", true)
 
         frame = object : FrameLayout(this) {
             override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) { super.onLayout(changed, l, t, r, b); place() }
@@ -94,13 +110,22 @@ class PlayerActivity : Activity() {
             val profile = ConnectVideoProfile.preset(resolution, fps, codec).copy(bitrate = settings.optInt("bitrate", 10000))
             val info = ConnectInfo(true, registration.getString("host"), EngineProcess.unhex(registration.getString("regist_key")),
                 EngineProcess.unhex(registration.getString("morning")), profile)
-            session = Session(info, null, false).also { it.eventCallback = ::event; it.start() }
+            session = Session(info, null, false).also {
+                it.eventCallback = ::event
+                ptr = OrbitNative.pointer(it)
+                OrbitNative.install(ptr, keyboard, sound)
+                it.start()
+            }
         } catch (error: Throwable) {
             Log.e("OrbitPlay", "The stream did not start", error)
             engine?.error("ORBIT_PLAY_ENGINE_ERROR"); quit = 1; finish(); return
         }
         engine?.player = this
         engine?.pendingInput?.forEach(::input)
+        if (settings.optBoolean("motion_aim", false))
+            phoneAim = PhoneAim(this, settings.optInt("motion_sensitivity", 5)) { runOnUiThread { send() } }.also { it.start() }
+        startPadMotion()
+        frame.setOnCapturedPointerListener { _, e -> captured(e) }
         surface.holder.addCallback(object : SurfaceHolder.Callback {
             override fun surfaceCreated(holder: SurfaceHolder) {}
             override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) { session?.setSurface(holder.surface) }
@@ -160,7 +185,133 @@ class PlayerActivity : Activity() {
     private fun send() {
         if (stopping) return
         val physical = pad?.state ?: ControllerState()
-        session?.setControllerState(touch or physical)
+        val state = touch or physical or (keys?.state() ?: ControllerState())
+        // Aiming (the device's gyroscope, a mouse) adds to the right stick.
+        fun add(a: Short, b: Short): Short = (a + b).coerceIn(-32767, 32767).toShort()
+        phoneAim?.let { state.rightX = add(state.rightX, it.x); state.rightY = add(state.rightY, it.y) }
+        if (mouseX != 0f || mouseY != 0f) { state.rightX = add(state.rightX, (mouseX * 32767).toInt().toShort()); state.rightY = add(state.rightY, (mouseY * 32767).toInt().toShort()) }
+        motion?.let { m ->
+            state.gyroX = m[0]; state.gyroY = m[1]; state.gyroZ = m[2]; state.accelX = m[3]; state.accelY = m[4]; state.accelZ = m[5]
+            state.orientX = m[6]; state.orientY = m[7]; state.orientZ = m[8]; state.orientW = m[9]
+        }
+        session?.setControllerState(state)
+    }
+
+    /** The connected controller's own motion sensors (a DualSense's gyro), when Android offers them. */
+    private fun startPadMotion() {
+        padMotion?.stop(); padMotion = null; motion = null
+        val device = Controllers.gamepad(this) ?: return
+        padMotion = PadMotion(device) { values -> motion = values; runOnUiThread { send() } }.takeIf { it.start() }
+    }
+
+    // A DualSense's touchpad and a mouse reach an app only while it holds the pointer: then the
+    // touchpad's fingers go to the PS5's touchpad and the mouse aims with the right stick.
+    private val wantsPointer get() = settings.optBoolean("mouse_aim", false) || Controllers.describe(this).optBoolean("touchpad")
+    private var pointerReleased = false
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && wantsPointer && !pointerReleased && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) frame.requestPointerCapture()
+    }
+
+    private val padTouch = ControllerState()
+
+    private fun captured(e: MotionEvent): Boolean {
+        if (e.isFromSource(InputDevice.SOURCE_TOUCHPAD)) {
+            val xr = e.device?.getMotionRange(MotionEvent.AXIS_X); val yr = e.device?.getMotionRange(MotionEvent.AXIS_Y)
+            val touches = arrayOf(com.metallic.chiaki.lib.ControllerTouch(), com.metallic.chiaki.lib.ControllerTouch())
+            val lifted = e.actionMasked == MotionEvent.ACTION_UP || e.actionMasked == MotionEvent.ACTION_CANCEL
+            for (i in 0 until minOf(2, e.pointerCount)) {
+                if (lifted || (e.actionMasked == MotionEvent.ACTION_POINTER_UP && e.actionIndex == i)) continue
+                val x = ((e.getX(i) - (xr?.min ?: 0f)) / (xr?.range ?: 1920f)).coerceIn(0f, 1f)
+                val y = ((e.getY(i) - (yr?.min ?: 0f)) / (yr?.range ?: 942f)).coerceIn(0f, 1f)
+                touches[i] = com.metallic.chiaki.lib.ControllerTouch((x * 1919).toInt().toUShort(), (y * 941).toInt().toUShort(), (e.getPointerId(i) and 0x7f).toByte())
+            }
+            padTouch.touches = touches
+            padTouch.buttons = if (e.buttonState and MotionEvent.BUTTON_PRIMARY != 0) ControllerState.BUTTON_TOUCHPAD else 0U
+            touch = mergeTouch(touch)
+            send(); return true
+        }
+        if (e.isFromSource(InputDevice.SOURCE_MOUSE_RELATIVE) || e.isFromSource(InputDevice.SOURCE_MOUSE)) {
+            val buttons = e.buttonState
+            for ((bit, name) in listOf(MotionEvent.BUTTON_PRIMARY to "MouseLeft", MotionEvent.BUTTON_SECONDARY to "MouseRight", MotionEvent.BUTTON_TERTIARY to "MouseMiddle")) {
+                keys?.mouse(name, buttons and bit != 0)
+            }
+            if (settings.optBoolean("mouse_aim", false)) {
+                val gain = 0.02f * settings.optInt("mouse_sensitivity", 5)
+                mouseX = (e.x * gain).coerceIn(-1f, 1f); mouseY = (e.y * gain).coerceIn(-1f, 1f)
+                decay.removeCallbacksAndMessages(null)
+                decay.postDelayed({ mouseX = 0f; mouseY = 0f; send() }, 40)
+            }
+            send(); return true
+        }
+        return false
+    }
+
+    private fun mergeTouch(screen: ControllerState): ControllerState {
+        val s = screen.copy()
+        s.buttons = (screenButtons) or padTouch.buttons
+        s.touches = arrayOf(if (screenTouches[0].id >= 0) screenTouches[0] else padTouch.touches[0],
+                            if (screenTouches[1].id >= 0) screenTouches[1] else padTouch.touches[1])
+        return s
+    }
+    private var screenButtons = 0U
+    private var screenTouches = arrayOf(com.metallic.chiaki.lib.ControllerTouch(), com.metallic.chiaki.lib.ControllerTouch())
+
+    private fun js(code: String) = runOnUiThread { overlay.evaluateJavascript(code, null) }
+
+    /** The PS5 asks for text: Android's keyboard in the player layer, or the PS5's own keyboard. */
+    private val keyboard = object : OrbitNative.KeyboardListener {
+        override fun onKeyboard(type: Int, text: String) {
+            if (!settings.optBoolean("keyboard", true)) return
+            val quoted = JSONObject.quote(text)
+            when (type) {
+                0 -> { typing = true; js("OrbitPlayer.askText(null, $quoted)") }
+                2 -> { typing = false; js("OrbitPlayer.closeText && OrbitPlayer.closeText()") }
+            }
+        }
+    }
+
+    private fun command(name: String) {
+        when (name) {
+            "stop" -> finish()
+            "picture" -> { picture = when (picture) { "fit" -> "fill"; "fill" -> "stretch"; else -> "fit" }; place(); js("OrbitPlayer.update(${JSONObject().put("picture", picture)})") }
+            "fullscreen" -> immersive(settings.optBoolean("fullscreen", true).not().also { settings.put("fullscreen", it) })
+            "mini" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+                enterPictureInPictureMode(PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9)).build())
+            "sound" -> { sound = !sound; OrbitNative.setSound(sound); js("OrbitPlayer.update(${JSONObject().put("sound", sound)})") }
+            "mic" -> toggleMic()
+            "stats" -> js("OrbitPlayer.update(${JSONObject().put("stats", stats())})")
+            "ps5_keyboard" -> { typing = false; if (ptr != 0L) OrbitNative.keyboardReject(ptr) }
+            "guide" -> js("OrbitPlayer.command && OrbitPlayer.command('guide')")
+        }
+    }
+
+    private fun stats(): String {
+        val res = settings.optInt("resolution", 720); val fps = settings.optInt("fps", 60)
+        val codec = if (settings.optString("codec") == "hevc") "HEVC" else "H.264"
+        return "${res}p · $fps fps · ${settings.optInt("bitrate", 10000) / 1000} Mbps\n$codec · MediaCodec\n" +
+            (Controllers.describe(this).optString("name").ifEmpty { "—" })
+    }
+
+    private fun toggleMic() {
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), MIC); return
+        }
+        if (ptr == 0L) return
+        micOn = !micOn
+        if (micOn) {
+            if (!micStarted) micStarted = OrbitNative.micStart(ptr)
+            if (!micStarted || !mic.start()) { micOn = false; js("OrbitPlayer.update(${JSONObject().put("mic", false).put("notice", getString(R.string.mic_failed))})"); return }
+        } else mic.stop()
+        OrbitNative.micMute(ptr, !micOn)
+        js("OrbitPlayer.update(${JSONObject().put("mic", micOn)})")
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == MIC && grantResults.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED) toggleMic()
+        else if (requestCode == MIC) js("OrbitPlayer.update(${JSONObject().put("notice", getString(R.string.mic_blocked))})")
     }
 
     private fun pushState() {
@@ -171,6 +322,22 @@ class PlayerActivity : Activity() {
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.keyCode == KeyEvent.KEYCODE_BACK) return super.dispatchKeyEvent(event)
         if (pad?.key(event) == true) { send(); return true }
+        val k = keys
+        if (k != null && !typing && k.isKeyboard(event)) {
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                if (event.keyCode == KeyEvent.KEYCODE_F1) { command("guide"); return true }
+                if (event.keyCode == KeyEvent.KEYCODE_F2 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    pointerReleased = !pointerReleased
+                    if (pointerReleased) frame.releasePointerCapture() else frame.requestPointerCapture()
+                    return true
+                }
+            }
+            val action = k.key(event)
+            if (action != null) {
+                if (action in setOf("mic", "sound", "picture", "mini", "stats")) command(action)
+                send(); return true
+            }
+        }
         return super.dispatchKeyEvent(event)
     }
 
@@ -188,13 +355,25 @@ class PlayerActivity : Activity() {
 
     override fun onResume() { super.onResume(); pushState() }
 
+    // A controller connected or removed during the stream: the player layer and the motion follow.
+    private val devices = object : android.hardware.input.InputManager.InputDeviceListener {
+        override fun onInputDeviceAdded(id: Int) { pushState(); startPadMotion() }
+        override fun onInputDeviceRemoved(id: Int) { pushState(); startPadMotion() }
+        override fun onInputDeviceChanged(id: Int) {}
+    }
+    override fun onStart() { super.onStart(); (getSystemService(INPUT_SERVICE) as android.hardware.input.InputManager).registerInputDeviceListener(devices, null) }
+
     /** As chiaki-ng's own player: stop and free the session before the surface goes away. */
     private fun shutdown() {
         stopping = true
+        mic.stop(); phoneAim?.stop(); padMotion?.stop()
+        runCatching { (getSystemService(INPUT_SERVICE) as android.hardware.input.InputManager).unregisterInputDeviceListener(devices) }
+        OrbitNative.uninstall()
         val ending = session ?: return
         session = null
         runCatching { ending.stop() }
         runCatching { ending.dispose() }
+        runCatching { OrbitNative.micStop() }
     }
 
     override fun onPause() {
@@ -237,34 +416,46 @@ class PlayerActivity : Activity() {
                 state.touches[i].x = t.getInt("x").toUShort(); state.touches[i].y = t.getInt("y").toUShort()
                 state.touches[i].id = (t.getInt("id") and 0x7f).toByte()
             }
-            touch = state
-            runOnUiThread { send() }
+            screenButtons = state.buttons
+            screenTouches = state.touches
+            runOnUiThread { touch = mergeTouch(state); send() }
         }
 
-        @JavascriptInterface fun command(name: String) {
-            runOnUiThread {
-                when (name) {
-                    "stop" -> finish()
-                    "picture" -> { picture = when (picture) { "fit" -> "fill"; "fill" -> "stretch"; else -> "fit" }; place() }
-                    "fullscreen" -> immersive(settings.optBoolean("fullscreen", true).not().also { settings.put("fullscreen", it) })
-                    "mini" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
-                        enterPictureInPictureMode(PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9)).build())
-                }
-            }
-        }
+        @JavascriptInterface fun command(name: String) { runOnUiThread { command(name) } }
 
-        @JavascriptInterface fun text(value: String, done: Boolean) {}
+        @JavascriptInterface fun text(value: String, done: Boolean) {
+            if (ptr == 0L) return
+            OrbitNative.keyboardText(ptr, value)
+            if (done) { OrbitNative.keyboardAccept(ptr); typing = false }
+        }
 
         @JavascriptInterface fun vibrate(ms: Int) {
             @Suppress("DEPRECATION")
             (getSystemService(VIBRATOR_SERVICE) as? android.os.Vibrator)?.vibrate(ms.toLong().coerceIn(1, 200))
         }
 
-        @JavascriptInterface fun layout(json: String) {}
+        /** Edit layout in the player: kept for this stream and saved as the Controls screen saves it. */
+        @JavascriptInterface fun layout(json: String) {
+            if (json.isEmpty()) return
+            val layout = JSONObject(json)
+            settings.put("touch_layout", layout)
+            Thread {
+                runCatching {
+                    val c = java.net.URL(Orbit.origin + "/api/touch_layout").openConnection() as java.net.HttpURLConnection
+                    c.requestMethod = "POST"; c.doOutput = true
+                    c.setRequestProperty("Authorization", "Bearer " + Orbit.token)
+                    c.setRequestProperty("Content-Type", "application/json")
+                    c.outputStream.use { it.write(JSONObject().put("layout", layout).toString().toByteArray()) }
+                    c.responseCode; c.disconnect()
+                }
+            }.start()
+        }
     }
 }
 
 /** The local service's address and session token, shared by the app's screens. */
+private const val MIC = 51
+
 object Orbit {
     @Volatile var origin = ""
     @Volatile var token = ""

@@ -1,0 +1,59 @@
+{
+	"backtraceGraph" : 
+	{
+		"commands" : 
+		[
+			"install"
+		],
+		"files" : 
+		[
+			"/home/user/orbit-play-android/android/build/native-deps/opus/CMakeLists.txt"
+		],
+		"nodes" : 
+		[
+			{
+				"file" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 602,
+				"parent" : 0
+			}
+		]
+	},
+	"installers" : 
+	[
+		{
+			"backtrace" : 1,
+			"component" : "Unspecified",
+			"destination" : "lib",
+			"paths" : 
+			[
+				"opus/libopus.a"
+			],
+			"targetId" : "opus::@27c8c1d919c410202cbb",
+			"targetIndex" : 14,
+			"type" : "target"
+		},
+		{
+			"backtrace" : 1,
+			"component" : "Unspecified",
+			"destination" : "include/opus",
+			"paths" : 
+			[
+				"/home/user/orbit-play-android/android/build/native-deps/opus/include/opus.h",
+				"/home/user/orbit-play-android/android/build/native-deps/opus/include/opus_defines.h",
+				"/home/user/orbit-play-android/android/build/native-deps/opus/include/opus_multistream.h",
+				"/home/user/orbit-play-android/android/build/native-deps/opus/include/opus_projection.h",
+				"/home/user/orbit-play-android/android/build/native-deps/opus/include/opus_types.h"
+			],
+			"type" : "file"
+		}
+	],
+	"paths" : 
+	{
+		"build" : "opus",
+		"source" : "/home/user/orbit-play-android/android/build/native-deps/opus"
+	}
+}

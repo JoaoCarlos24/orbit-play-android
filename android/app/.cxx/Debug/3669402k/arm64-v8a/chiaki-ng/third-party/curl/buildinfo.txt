@@ -1,0 +1,15 @@
+# This is a generated file.  Do not edit.
+buildinfo.configure.tool: cmake
+buildinfo.configure.command: /opt/android-sdk/cmake/3.22.1/bin/cmake
+buildinfo.configure.version: 3.22.1-g37088a8
+buildinfo.configure.args:
+buildinfo.configure.generator: Ninja
+buildinfo.configure.make: /opt/android-sdk/cmake/3.22.1/bin/ninja
+buildinfo.host.cpu: x86_64
+buildinfo.host.os: Linux
+buildinfo.target.cpu: aarch64
+buildinfo.target.os: Android
+buildinfo.target.flags: UNIX CROSS
+buildinfo.compiler: Clang
+buildinfo.compiler.version: 19.0.1
+buildinfo.sysroot: /opt/android-sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot

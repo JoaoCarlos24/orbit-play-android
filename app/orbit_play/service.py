@@ -265,7 +265,8 @@ class Service:
                 self.state['stage'] = 'pair'
 
     def start(self, action, values):
-        if action in ('passcode', 'update_check', 'open_update', 'controller_open', 'controller_close', 'controller_rumble', 'language'):
+        if action in ('passcode', 'update_check', 'open_update', 'controller_open', 'controller_close', 'controller_rumble', 'language',
+                      'touch_layout'):
             # These answer or configure the running app, so they never wait for it.
             getattr(self, action)(values)
             return
@@ -1033,6 +1034,14 @@ class Service:
         if status.get('remote_play_enabled') is False:
             raise FlowError('remote_play_disabled', tr('Enable Remote Play for this profile using its existing account ID.'))
         return signature
+
+    def touch_layout(self, values):
+        """The on-screen controller's layout from Edit layout in the player, saved during the stream."""
+        preferences = validate(self.preferences | {'touch_layout': values.get('layout', {})})
+        with self.lock:
+            self.preferences = preferences
+        self.saved['settings'] = preferences
+        self._save()
 
     def settings(self, values):
         # Playback and Controls each save their own fields; keep the others.

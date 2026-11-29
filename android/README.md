@@ -9,11 +9,11 @@ para celulares e tablets Android, com a mesma identidade visual Bit Press.
 | Fase | O quê | Estado |
 | --- | --- | --- |
 | 1 | Interface adaptada para toque, retrato, tablet e Android (mesmo HTML/CSS/JS do app) | **Pronta, aguardando aprovação** |
-| 1 | Player: controle na tela, menu Orbit, estatísticas, guia, texto, editor de layout | **Pronto, aguardando aprovação** |
+| 1 | Player: controle na tela, menu Orbit, estatísticas, guia, texto, editor de layout | **Pronto** |
 | 1 | Backend (`service.py`): plataforma Android, preferências de toque/giroscópio, textos "este aparelho" | **Pronto e testado** |
-| 2 | App Android (Kotlin): WebView + Python embutido (Chaquopy) + ponte `OrbitAndroid` | Depois da aprovação |
-| 2 | Player nativo: motor Chiaki (chiaki-ng, que já tem port Android) via JNI, MediaCodec, áudio, microfone | Depois da aprovação |
-| 2 | Orbit Link (Rust) compilado para Android (`cargo-ndk`), APK assinado, atualização própria | Depois da aprovação |
+| 2 | App Android (Kotlin): WebView + Python embutido (Chaquopy) + ponte `OrbitAndroid` | **Pronto, testado no aparelho** |
+| 2 | Player nativo: motor Chiaki (chiaki-ng) via JNI, MediaCodec, áudio, microfone, teclado do PS5, som liga/desliga | **Pronto, testado no aparelho** |
+| 2 | Orbit Link (Rust) compilado para Android | **Pronto, testado fora de casa** |
 
 ## Arquitetura no Android
 
@@ -137,3 +137,17 @@ originais (troca automática "computador" → "aparelho" onde a gramática permi
 português do Brasil e de Portugal) e de `i18n/android/manual/<idioma>.json` (frases sobre
 teclado, mouse, janelas e as frases novas). Os outros 23 idiomas usam o catálogo original e
 mostram em inglês só as frases novas, até serem traduzidas.
+
+## Player no Android (build atual)
+
+- Microfone: menu Orbit → Microfone (pede a permissão na primeira vez); Opus 48 kHz como o
+  player do chiaki-ng no computador (`android/native/orbit-jni.c`).
+- Som do PS5: menu Orbit → Som (o áudio deixa de ser decodificado).
+- Digitar no PS5: quando o PS5 abre um campo de texto, o teclado do Android abre no player
+  (Controles → "Digitar no PS5 com o teclado do Android"); "Usar o teclado do PS5" recusa.
+- Editar layout dentro do player: menu Orbit → Editar layout; "Pronto" salva para as próximas
+  transmissões mesmo durante a transmissão (`touch_layout`).
+- DualSense: touchpad (dedos e clique, com captura do ponteiro) e giroscópio/acelerômetro
+  (Android 12+) com o rastreador de orientação do Chiaki.
+- Mira por movimento do aparelho (giroscópio do celular) e mira com mouse Bluetooth/USB (F2 solta).
+- Teclado físico com o mapa de teclas de Controles; F1 abre o guia.

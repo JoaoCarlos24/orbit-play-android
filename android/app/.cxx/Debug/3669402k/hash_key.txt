@@ -1,0 +1,51 @@
+# Values used to calculate the hash in this folder name.
+# Should not depend on the absolute path of the project itself.
+#   - AGP: 8.13.2.
+#   - $NDK is the path to NDK 28.2.13676358.
+#   - $PROJECT is the path to the parent folder of the root Gradle build file.
+#   - $ABI is the ABI to be built with. The specific value doesn't contribute to the value of the hash.
+#   - $HASH is the hash value computed from this text.
+#   - $CMAKE is the path to CMake 3.22.1.
+#   - $NINJA is the path to Ninja.
+-H$PROJECT/native
+-DCMAKE_SYSTEM_NAME=Android
+-DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+-DCMAKE_SYSTEM_VERSION=26
+-DANDROID_PLATFORM=android-26
+-DANDROID_ABI=$ABI
+-DCMAKE_ANDROID_ARCH_ABI=$ABI
+-DANDROID_NDK=$NDK
+-DCMAKE_ANDROID_NDK=$NDK
+-DCMAKE_TOOLCHAIN_FILE=$NDK/build/cmake/android.toolchain.cmake
+-DCMAKE_MAKE_PROGRAM=$NINJA
+-DCMAKE_LIBRARY_OUTPUT_DIRECTORY=$PROJECT/app/build/intermediates/cxx/Debug/$HASH/obj/$ABI
+-DCMAKE_RUNTIME_OUTPUT_DIRECTORY=$PROJECT/app/build/intermediates/cxx/Debug/$HASH/obj/$ABI
+-DCMAKE_BUILD_TYPE=Debug
+-DCMAKE_FIND_ROOT_PATH=$PROJECT/app/.cxx/Debug/$HASH/prefab/$ABI/prefab
+-B$PROJECT/app/.cxx/Debug/$HASH/$ABI
+-GNinja
+-DORBIT_CHIAKI_DIR=$PROJECT/third-party/chiaki-ng
+-DORBIT_OPUS_DIR=$PROJECT/build/native-deps/opus
+-DCHIAKI_ENABLE_TESTS=OFF
+-DCHIAKI_ENABLE_CLI=OFF
+-DCHIAKI_ENABLE_GUI=OFF
+-DCHIAKI_ENABLE_SETSU=OFF
+-DCHIAKI_ENABLE_ANDROID=ON
+-DCHIAKI_ENABLE_FFMPEG_DECODER=OFF
+-DCHIAKI_ENABLE_PI_DECODER=OFF
+-DCHIAKI_LIB_ENABLE_OPUS=OFF
+-DCHIAKI_ENABLE_STEAM_SHORTCUT=OFF
+-DCHIAKI_ENABLE_STEAMDECK_NATIVE=OFF
+-DCHIAKI_LIB_OPENSSL_EXTERNAL_PROJECT=OFF
+-DOPENSSL_ROOT_DIR=$PROJECT/build/native-deps/openssl-arm64
+-DOPENSSL_USE_STATIC_LIBS=ON
+-DOPENSSL_INCLUDE_DIR=$PROJECT/build/native-deps/openssl-arm64/include
+-DOPENSSL_CRYPTO_LIBRARY=$PROJECT/build/native-deps/openssl-arm64/lib/libcrypto.a
+-DOPENSSL_SSL_LIBRARY=$PROJECT/build/native-deps/openssl-arm64/lib/libssl.a
+-DCHIAKI_LIB_JSONC_EXTERNAL_PROJECT=ON
+-DFETCHCONTENT_SOURCE_DIR_JSON-C=$PROJECT/build/native-deps/json-c
+-DCHIAKI_LIB_MINIUPNPC_EXTERNAL_PROJECT=ON
+-DFETCHCONTENT_SOURCE_DIR_MINIUPNPC=$PROJECT/build/native-deps/miniupnp
+-DANDROID_STL=c++_shared
+-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON
+-DCMAKE_SHARED_LINKER_FLAGS=-Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384

@@ -86,7 +86,7 @@ html[data-mode="edit"] .orbit{display:none}
 .menu-head{display:flex;align-items:center;gap:2vmin;width:min(100%,900px)}
 .now{color:var(--yellow);font-size:max(15px,3vmin);letter-spacing:.2vmin}
 .menu-user{margin-left:auto;color:var(--muted);font-size:max(14px,2.6vmin)}
-.menu-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1.6vmin;width:min(100%,900px)}
+.menu-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6vmin;width:min(100%,900px)}
 .menu-grid button,.ghost{border:1px solid var(--line);padding:1.6vmin 1vmin;min-height:48px;font-size:max(14px,2.7vmin);background:#241923;
   display:flex;align-items:center;justify-content:center;text-align:center;gap:1vmin;line-height:1.15}
 .menu-grid button:active,.ghost:active,.menu-grid button.on{border-color:var(--yellow);color:var(--yellow)}
