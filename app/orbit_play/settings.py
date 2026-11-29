@@ -21,7 +21,7 @@ PICTURE = ("fit", "fill", "stretch")
 TOUCH_SIZES = ("small", "medium", "large")
 # The on-screen controller's parts that can be moved and resized in Edit layout.
 TOUCH_PARTS = ("left_stick", "right_stick", "dpad", "face", "l1", "l2", "r1", "r2", "l3", "r3",
-               "create", "options", "ps", "touchpad")
+               "create", "options", "ps", "touchpad", "orbit")
 RUMBLE_SCALE = {"off": 0.0, "weak": 0.5, "normal": 1.0, "strong": 2.0}
 # Each platform's hardware video decoder in FFmpeg; the engine decodes in
 # software when it is unavailable.

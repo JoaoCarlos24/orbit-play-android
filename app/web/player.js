@@ -51,6 +51,8 @@ const DEFAULT_LAYOUT = {
   dpad: {x: .125, y: .52}, face: {x: .875, y: .52},
   left_stick: {x: .3, y: .78}, right_stick: {x: .7, y: .78},
   l3: {x: .415, y: .9}, ps: {x: .5, y: .9}, r3: {x: .585, y: .9},
+  // The Orbit button (the menu) is not part of the pad: it stays when the pad is hidden.
+  orbit: {x: .5, y: .07},
 };
 const SIZES = {small: .82, medium: 1, large: 1.18};
 const arrow = turn => `<svg viewBox="0 0 8 8" aria-hidden="true"><path d="M4 1 7 6H1z" fill="currentColor" transform="rotate(${turn} 4 4)"/></svg>`;
@@ -83,11 +85,19 @@ const parts = {};
 function place(name) {
   const at = {...DEFAULT_LAYOUT[name], scale: 1, ...(layout[name] || {})};
   const el = parts[name];
+  if (name === 'orbit') {
+    // Fixed to the screen, over the same area as the pad.
+    const r = $('pad').getBoundingClientRect(), w = r.width || innerWidth, h = r.height || innerHeight;
+    el.style.left = (r.left + at.x * w) + 'px'; el.style.top = (r.top + at.y * h) + 'px'; el.style.setProperty('--s', at.scale);
+    return;
+  }
   el.style.left = (at.x * 100) + '%'; el.style.top = (at.y * 100) + '%'; el.style.setProperty('--s', at.scale);
 }
 function build() {
   const pad = $('pad'); pad.textContent = '';
+  parts.orbit = $('orbit'); parts.orbit.dataset.part = 'orbit'; place('orbit');
   for (const name of Object.keys(DEFAULT_LAYOUT)) {
+    if (name === 'orbit') continue;
     const el = document.createElement('div');
     el.className = 'part'; el.dataset.part = name; el.innerHTML = PART_HTML[name];
     parts[name] = el; pad.append(el); place(name);
@@ -238,6 +248,17 @@ pad.addEventListener('pointerdown', down);
 pad.addEventListener('pointermove', move);
 pad.addEventListener('pointerup', up);
 pad.addEventListener('pointercancel', up);
+// In Edit layout the Orbit button moves and resizes like the pad's parts.
+for (const [type, fn] of [['pointerdown', editDown], ['pointermove', editMove], ['pointerup', editUp], ['pointercancel', editUp]])
+  $('orbit').addEventListener(type, event => { if (EDIT) fn(event); });
+$('orbit').addEventListener('wheel', event => {
+  if (!EDIT) return;
+  event.preventDefault();
+  const at = layout.orbit = {...DEFAULT_LAYOUT.orbit, scale: 1, ...(layout.orbit || {})};
+  at.scale = Math.round(Math.max(.5, Math.min(2, at.scale * (event.deltaY < 0 ? 1.06 : 1 / 1.06))) * 1e4) / 1e4;
+  place('orbit');
+}, {passive: false});
+addEventListener('resize', () => parts.orbit && place('orbit'));
 const screenpad = $('screenpad');
 for (const [name, handler] of [['pointerdown', down], ['pointermove', move], ['pointerup', up], ['pointercancel', up]]) screenpad.addEventListener(name, handler);
 document.addEventListener('contextmenu', event => event.preventDefault());
@@ -286,7 +307,7 @@ function openMenu(open) {
   $('menu').hidden = !open; $('orbit').setAttribute('aria-expanded', String(open));
   if (open) syncMenu();
 }
-$('orbit').addEventListener('click', () => openMenu($('menu').hidden));
+$('orbit').addEventListener('click', () => { if (!EDIT) openMenu($('menu').hidden); });
 $('resume').addEventListener('click', () => openMenu(false));
 function command(name) {
   if (name === 'picture') {
@@ -353,7 +374,7 @@ $('text-ps5').addEventListener('click', () => { if (bridge && bridge.command) br
 const editing = new Map();
 let editStart = null;
 function editDown(event) {
-  const part = event.target.closest && event.target.closest('.part');
+  const part = event.target.closest && event.target.closest('.part, #orbit');
   if (!part) return;
   event.preventDefault(); part.setPointerCapture(event.pointerId);
   const name = part.dataset.part;

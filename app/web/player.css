@@ -69,14 +69,15 @@ html[data-mode="edit"] .pad{opacity:1}
 html[data-mode="edit"] .part{outline:2px dashed var(--yellow);outline-offset:1vmin}
 html[data-mode="edit"] .part.moving{outline-style:solid}
 html[data-mode="edit"] body{background:radial-gradient(circle at 50% 40%,#3e2a3d,#120c14)}
-html[data-mode="edit"] .orbit{display:none}
+html[data-mode="edit"] .orbit{outline:2px dashed var(--yellow);outline-offset:1vmin;opacity:1;touch-action:none}
+html[data-mode="edit"] .orbit.moving{outline-style:solid}
 .editbar{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);width:min(40vw,520px);
   background:var(--surface);border:1px solid var(--line);padding:1.6vmin 2.4vmin;box-shadow:4px 4px 0 #171018;text-align:center;z-index:6}
 .editbar p{margin:0 0 1.4vmin;font-family:system-ui,sans-serif;font-size:max(12px,2.3vmin);line-height:1.45;color:var(--muted)}
 .edit-actions{display:flex;justify-content:center;gap:2vmin;flex-wrap:wrap}
 
 /* The Orbit button: the app's mark, top centre, opening the menu that is the desktop's player bar. */
-.orbit{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0) + 1.2vmin);transform:translateX(-50%);width:9vmin;height:9vmin;
+.orbit{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0) + 6vmin);transform:translate(-50%,-50%) scale(var(--s,1));width:9vmin;height:9vmin;
   min-width:44px;min-height:44px;display:grid;place-items:center;background:#241923cc;border:1px solid var(--line);z-index:4}
 .orbit img{width:62%;height:62%;object-fit:contain}
 .orbit:active,.orbit[aria-expanded="true"]{border-color:var(--yellow)}
