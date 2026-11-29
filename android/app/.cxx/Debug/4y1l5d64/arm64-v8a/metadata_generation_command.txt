@@ -1,0 +1,42 @@
+                        -H/home/user/orbit-play-android/android/third-party/chiaki-ng
+-DCMAKE_SYSTEM_NAME=Android
+-DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+-DCMAKE_SYSTEM_VERSION=26
+-DANDROID_PLATFORM=android-26
+-DANDROID_ABI=arm64-v8a
+-DCMAKE_ANDROID_ARCH_ABI=arm64-v8a
+-DANDROID_NDK=/opt/android-sdk/ndk/28.2.13676358
+-DCMAKE_ANDROID_NDK=/opt/android-sdk/ndk/28.2.13676358
+-DCMAKE_TOOLCHAIN_FILE=/opt/android-sdk/ndk/28.2.13676358/build/cmake/android.toolchain.cmake
+-DCMAKE_MAKE_PROGRAM=/opt/android-sdk/cmake/3.22.1/bin/ninja
+-DCMAKE_LIBRARY_OUTPUT_DIRECTORY=/home/user/orbit-play-android/android/app/build/intermediates/cxx/Debug/4y1l5d64/obj/arm64-v8a
+-DCMAKE_RUNTIME_OUTPUT_DIRECTORY=/home/user/orbit-play-android/android/app/build/intermediates/cxx/Debug/4y1l5d64/obj/arm64-v8a
+-DCMAKE_BUILD_TYPE=Debug
+-DCMAKE_FIND_ROOT_PATH=/home/user/orbit-play-android/android/app/.cxx/Debug/4y1l5d64/prefab/arm64-v8a/prefab
+-B/home/user/orbit-play-android/android/app/.cxx/Debug/4y1l5d64/arm64-v8a
+-GNinja
+-DCHIAKI_ENABLE_TESTS=OFF
+-DCHIAKI_ENABLE_CLI=OFF
+-DCHIAKI_ENABLE_GUI=OFF
+-DCHIAKI_ENABLE_SETSU=OFF
+-DCHIAKI_ENABLE_ANDROID=ON
+-DCHIAKI_ENABLE_FFMPEG_DECODER=OFF
+-DCHIAKI_ENABLE_PI_DECODER=OFF
+-DCHIAKI_LIB_ENABLE_OPUS=OFF
+-DCHIAKI_ENABLE_STEAM_SHORTCUT=OFF
+-DCHIAKI_ENABLE_STEAMDECK_NATIVE=OFF
+-DCHIAKI_LIB_OPENSSL_EXTERNAL_PROJECT=OFF
+-DOPENSSL_ROOT_DIR=/home/user/orbit-play-android/android/build/native-deps/openssl-arm64
+-DOPENSSL_USE_STATIC_LIBS=ON
+-DOPENSSL_INCLUDE_DIR=/home/user/orbit-play-android/android/build/native-deps/openssl-arm64/include
+-DOPENSSL_CRYPTO_LIBRARY=/home/user/orbit-play-android/android/build/native-deps/openssl-arm64/lib/libcrypto.a
+-DOPENSSL_SSL_LIBRARY=/home/user/orbit-play-android/android/build/native-deps/openssl-arm64/lib/libssl.a
+-DCHIAKI_LIB_JSONC_EXTERNAL_PROJECT=ON
+-DFETCHCONTENT_SOURCE_DIR_JSON-C=/home/user/orbit-play-android/android/build/native-deps/json-c
+-DCHIAKI_LIB_MINIUPNPC_EXTERNAL_PROJECT=ON
+-DFETCHCONTENT_SOURCE_DIR_MINIUPNPC=/home/user/orbit-play-android/android/build/native-deps/miniupnp
+-DANDROID_STL=c++_shared
+-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON
+-DCMAKE_SHARED_LINKER_FLAGS=-Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384
+                        Build command args: []
+                        Version: 2

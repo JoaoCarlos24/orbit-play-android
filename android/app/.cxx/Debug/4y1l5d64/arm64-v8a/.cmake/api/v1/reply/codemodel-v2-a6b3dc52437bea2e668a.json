@@ -1,0 +1,459 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"childIndexes" : 
+					[
+						1,
+						8,
+						10,
+						11,
+						13
+					],
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-.-Debug-f5ebdc15457944623624.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.10.0"
+					},
+					"projectIndex" : 0,
+					"source" : "."
+				},
+				{
+					"build" : "third-party",
+					"childIndexes" : 
+					[
+						2,
+						3
+					],
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-third-party-Debug-7183733e04eb08534624.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.10.0"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "third-party",
+					"targetIndexes" : 
+					[
+						8,
+						9
+					]
+				},
+				{
+					"build" : "third-party/nanopb",
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-third-party.nanopb-Debug-26069b0873671f202260.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.14.0"
+					},
+					"parentIndex" : 1,
+					"projectIndex" : 1,
+					"source" : "third-party/nanopb",
+					"targetIndexes" : 
+					[
+						13,
+						14
+					]
+				},
+				{
+					"build" : "third-party/curl",
+					"childIndexes" : 
+					[
+						4,
+						7
+					],
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-third-party.curl-Debug-016262dd8aa84ce757ea.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.7"
+					},
+					"parentIndex" : 1,
+					"projectIndex" : 2,
+					"source" : "third-party/curl"
+				},
+				{
+					"build" : "third-party/curl/docs",
+					"childIndexes" : 
+					[
+						5
+					],
+					"jsonFile" : "directory-third-party.curl.docs-Debug-787d306a20bac1a402a0.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.7"
+					},
+					"parentIndex" : 3,
+					"projectIndex" : 2,
+					"source" : "third-party/curl/docs",
+					"targetIndexes" : 
+					[
+						3,
+						4
+					]
+				},
+				{
+					"build" : "third-party/curl/docs/libcurl",
+					"childIndexes" : 
+					[
+						6
+					],
+					"jsonFile" : "directory-third-party.curl.docs.libcurl-Debug-186abd2fb11120b5ae1b.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.7"
+					},
+					"parentIndex" : 4,
+					"projectIndex" : 2,
+					"source" : "third-party/curl/docs/libcurl",
+					"targetIndexes" : 
+					[
+						5
+					]
+				},
+				{
+					"build" : "third-party/curl/docs/libcurl/opts",
+					"jsonFile" : "directory-third-party.curl.docs.libcurl.opts-Debug-29482a111699835421f2.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.7"
+					},
+					"parentIndex" : 5,
+					"projectIndex" : 2,
+					"source" : "third-party/curl/docs/libcurl/opts",
+					"targetIndexes" : 
+					[
+						6
+					]
+				},
+				{
+					"build" : "third-party/curl/lib",
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-third-party.curl.lib-Debug-ccce9eb439d8b9a80aa1.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.7"
+					},
+					"parentIndex" : 3,
+					"projectIndex" : 2,
+					"source" : "third-party/curl/lib",
+					"targetIndexes" : 
+					[
+						11
+					]
+				},
+				{
+					"build" : "_deps/json-c-build",
+					"childIndexes" : 
+					[
+						9
+					],
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-_deps.json-c-build-Debug-43b1902d76947cd268fa.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.9"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 3,
+					"source" : "/home/user/orbit-play-android/android/build/native-deps/json-c",
+					"targetIndexes" : 
+					[
+						7,
+						10
+					]
+				},
+				{
+					"build" : "_deps/json-c-build/doc",
+					"jsonFile" : "directory-_deps.json-c-build.doc-Debug-b19c79f40ee0688ac8a9.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.9"
+					},
+					"parentIndex" : 8,
+					"projectIndex" : 3,
+					"source" : "/home/user/orbit-play-android/android/build/native-deps/json-c/doc"
+				},
+				{
+					"build" : "_deps/miniupnpc-build",
+					"jsonFile" : "directory-_deps.miniupnpc-build-Debug-a99d5ab368ec4c8ac8ee.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.14"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 4,
+					"source" : "/home/user/orbit-play-android/android/build/native-deps/miniupnp/miniupnpc",
+					"targetIndexes" : 
+					[
+						12
+					]
+				},
+				{
+					"build" : "lib",
+					"childIndexes" : 
+					[
+						12
+					],
+					"jsonFile" : "directory-lib-Debug-c12f15c6f888b43a891c.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.10.0"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "lib",
+					"targetIndexes" : 
+					[
+						1
+					]
+				},
+				{
+					"build" : "lib/protobuf",
+					"jsonFile" : "directory-lib.protobuf-Debug-3be8ed42d63f5ce52cbd.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.10.0"
+					},
+					"parentIndex" : 11,
+					"projectIndex" : 0,
+					"source" : "lib/protobuf",
+					"targetIndexes" : 
+					[
+						2
+					]
+				},
+				{
+					"build" : "android/app",
+					"jsonFile" : "directory-android.app-Debug-f01946c6ab9cd9f4bcf3.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.2"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "android/app",
+					"targetIndexes" : 
+					[
+						0
+					]
+				}
+			],
+			"name" : "Debug",
+			"projects" : 
+			[
+				{
+					"childIndexes" : 
+					[
+						1,
+						2,
+						3,
+						4
+					],
+					"directoryIndexes" : 
+					[
+						0,
+						1,
+						11,
+						12,
+						13
+					],
+					"name" : "chiaki",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						8,
+						9
+					]
+				},
+				{
+					"directoryIndexes" : 
+					[
+						2
+					],
+					"name" : "nanopb",
+					"parentIndex" : 0,
+					"targetIndexes" : 
+					[
+						13,
+						14
+					]
+				},
+				{
+					"directoryIndexes" : 
+					[
+						3,
+						4,
+						5,
+						6,
+						7
+					],
+					"name" : "CURL",
+					"parentIndex" : 0,
+					"targetIndexes" : 
+					[
+						3,
+						4,
+						5,
+						6,
+						11
+					]
+				},
+				{
+					"directoryIndexes" : 
+					[
+						8,
+						9
+					],
+					"name" : "json-c",
+					"parentIndex" : 0,
+					"targetIndexes" : 
+					[
+						7,
+						10
+					]
+				},
+				{
+					"directoryIndexes" : 
+					[
+						10
+					],
+					"name" : "miniupnpc",
+					"parentIndex" : 0,
+					"targetIndexes" : 
+					[
+						12
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 13,
+					"id" : "chiaki-jni::@f8df586724a096100da8",
+					"jsonFile" : "target-chiaki-jni-Debug-414c283a60a9b0a19811.json",
+					"name" : "chiaki-jni",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 11,
+					"id" : "chiaki-lib::@306ed2d68c6501e8728f",
+					"jsonFile" : "target-chiaki-lib-Debug-566b9666768afbea52e3.json",
+					"name" : "chiaki-lib",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 12,
+					"id" : "chiaki-pb::@13ad6ad03a85683ed6f7",
+					"jsonFile" : "target-chiaki-pb-Debug-78c488ecf4a785b32023.json",
+					"name" : "chiaki-pb",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 4,
+					"id" : "curl-generate-curl-config.1::@a87137946ab4f071174a",
+					"jsonFile" : "target-curl-generate-curl-config.1-Debug-63fe92ded727fe6de253.json",
+					"name" : "curl-generate-curl-config.1",
+					"projectIndex" : 2
+				},
+				{
+					"directoryIndex" : 4,
+					"id" : "curl-generate-mk-ca-bundle.1::@a87137946ab4f071174a",
+					"jsonFile" : "target-curl-generate-mk-ca-bundle.1-Debug-d921c71a112858baa037.json",
+					"name" : "curl-generate-mk-ca-bundle.1",
+					"projectIndex" : 2
+				},
+				{
+					"directoryIndex" : 5,
+					"id" : "curl-man::@012158e063407478e010",
+					"jsonFile" : "target-curl-man-Debug-a5ae898f4be9d67b26d3.json",
+					"name" : "curl-man",
+					"projectIndex" : 2
+				},
+				{
+					"directoryIndex" : 6,
+					"id" : "curl-opts-man::@00794521754b801f1a8b",
+					"jsonFile" : "target-curl-opts-man-Debug-9183c217cc98cc57fd16.json",
+					"name" : "curl-opts-man",
+					"projectIndex" : 2
+				},
+				{
+					"directoryIndex" : 8,
+					"id" : "distcheck::@b8f99ac22da5445c7845",
+					"jsonFile" : "target-distcheck-Debug-d77f255ea62f02713698.json",
+					"name" : "distcheck",
+					"projectIndex" : 3
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "gf_complete::@4720cf6d3d773e70039b",
+					"jsonFile" : "target-gf_complete-Debug-258b7ce41ae0cdd60568.json",
+					"name" : "gf_complete",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "jerasure::@4720cf6d3d773e70039b",
+					"jsonFile" : "target-jerasure-Debug-1b8dc6b62f389f3576d3.json",
+					"name" : "jerasure",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 8,
+					"id" : "json-c::@b8f99ac22da5445c7845",
+					"jsonFile" : "target-json-c-Debug-ee2271c49c95c6bd24f4.json",
+					"name" : "json-c",
+					"projectIndex" : 3
+				},
+				{
+					"directoryIndex" : 7,
+					"id" : "libcurl_static::@27f252e8f2bb334dfb91",
+					"jsonFile" : "target-libcurl_static-Debug-88f872161026151bd5bb.json",
+					"name" : "libcurl_static",
+					"projectIndex" : 2
+				},
+				{
+					"directoryIndex" : 10,
+					"id" : "libminiupnpc-static::@46bfbfecc5eff02558fb",
+					"jsonFile" : "target-libminiupnpc-static-Debug-8ef47ef19507cb4441f3.json",
+					"name" : "libminiupnpc-static",
+					"projectIndex" : 4
+				},
+				{
+					"directoryIndex" : 2,
+					"id" : "nanopb_generator::@001625ccb5111094bdf1",
+					"jsonFile" : "target-nanopb_generator-Debug-3b29da7495e9e0bef958.json",
+					"name" : "nanopb_generator",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 2,
+					"id" : "protobuf-nanopb-static::@001625ccb5111094bdf1",
+					"jsonFile" : "target-protobuf-nanopb-static-Debug-63b81b65cab4ee31810a.json",
+					"name" : "protobuf-nanopb-static",
+					"projectIndex" : 1
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/home/user/orbit-play-android/android/app/.cxx/Debug/4y1l5d64/arm64-v8a",
+		"source" : "/home/user/orbit-play-android/android/third-party/chiaki-ng"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 3
+	}
+}

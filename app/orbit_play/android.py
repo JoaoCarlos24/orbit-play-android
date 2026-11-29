@@ -75,3 +75,82 @@ def start(state_dir, languages=''):
     threading.Thread(target=service.start_link, daemon=True).start()
     _running = json.dumps({'url': server.origin + '/', 'token': server.token})
     return _running
+
+
+class _Stdin:
+    def __init__(self, process):
+        self.process = process
+
+    def write(self, text):
+        self.process.write(str(text))
+
+    def flush(self):
+        pass
+
+    def close(self):
+        pass
+
+
+class _Stdout:
+    """The worker's output lines, as iterating a pipe gives them."""
+
+    def __init__(self, process):
+        self.process = process
+
+    def __iter__(self):
+        while True:
+            line = self.process.readLine(200)
+            if line is None:
+                return
+            line = str(line)
+            if line:
+                yield line + '\n'
+
+
+class EngineProcess:
+    """The app's native engine (android/…/Engine.kt) behind the subprocess.Popen calls the
+    service makes on the desktop's engine worker."""
+
+    def __init__(self, process):
+        self.process = process
+        self.stdin, self.stdout = _Stdin(process), _Stdout(process)
+        self.stderr = None
+        self.returncode = None
+
+    def poll(self):
+        code = int(self.process.exitCode())
+        if code != -999:
+            self.returncode = code
+        return self.returncode
+
+    def wait(self, timeout=None):
+        import subprocess
+        import time
+        deadline = None if timeout is None else time.monotonic() + timeout
+        while self.poll() is None:
+            if deadline is not None and time.monotonic() >= deadline:
+                raise subprocess.TimeoutExpired('engine', timeout)
+            time.sleep(.05)
+        return self.returncode
+
+    def communicate(self, data=None, timeout=None):
+        if data:
+            self.process.write(data if data.endswith('\n') else data + '\n')
+        self.wait(timeout)
+        output = []
+        while True:
+            line = self.process.readLine(0)
+            if line is None:
+                break
+            if str(line):
+                output.append(str(line))
+        return '\n'.join(output), str(self.process.errors())
+
+    def terminate(self):
+        self.process.terminate()
+
+    kill = terminate
+
+
+def engine_process(options):
+    return EngineProcess(native.open_engine())

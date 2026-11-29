@@ -54,6 +54,17 @@ class MainActivity : Activity() {
                 }
             }
         }
+        // Android 15 draws apps under the status and navigation bars: keep the page clear of them.
+        web.setOnApplyWindowInsetsListener { view, insets ->
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                val bars = insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())
+                view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            } else {
+                @Suppress("DEPRECATION")
+                view.setPadding(insets.systemWindowInsetLeft, insets.systemWindowInsetTop, insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
+            }
+            insets
+        }
         setContentView(web)
         web.loadDataWithBaseURL(null, page("Orbit Play", "Iniciando… / Starting…"), "text/html", "utf-8", null)
         if (BuildConfig.DEBUG) WebView.setWebContentsDebuggingEnabled(true)
@@ -79,12 +90,15 @@ class MainActivity : Activity() {
             val environ = py.getModule("os").get("environ")!!
             environ.callAttr("__setitem__", "ORBIT_PLAY_ROOT", root.absolutePath)
             environ.callAttr("__setitem__", "ORBIT_PLAY_PLATFORM", "android")
+            environ.callAttr("__setitem__", "ORBIT_PLAY_LINK_NODE", applicationInfo.nativeLibraryDir + "/liborbit-link-node.so")
             val module = py.getModule("orbit_play.android")
+            module.put("native", NativeBridge(applicationContext))
             val state = File(filesDir, "state").apply { mkdirs() }
             val languages = LocaleList.getDefault().toLanguageTags()
             val started = JSONObject(module.callAttr("start", state.absolutePath, languages).toString())
             origin = started.getString("url").trimEnd('/')
             token = started.getString("token")
+            Orbit.origin = origin; Orbit.token = token
             runOnUiThread { web.loadUrl("$origin/") }
         } catch (error: Throwable) {
             Log.e(TAG, "The service did not start", error)
@@ -113,6 +127,12 @@ class MainActivity : Activity() {
         target.mkdirs()
         for (child in children) copyAssets("$path/$child", File(target, child))
     }
+
+    // A physical controller on the Controls screen: its live view (Controllers.state) follows it,
+    // and the page still gets the keys to move through the menus.
+    private val probe = Controllers.Pad(null)
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean { probe.key(event); return super.dispatchKeyEvent(event) }
+    override fun dispatchGenericMotionEvent(event: android.view.MotionEvent): Boolean { probe.motion(event); return super.dispatchGenericMotionEvent(event) }
 
     // Android's back button and gesture: the page closes what is open first, and the app leaves
     // only when the page has nothing left to close.

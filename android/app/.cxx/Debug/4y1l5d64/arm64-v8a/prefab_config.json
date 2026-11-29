@@ -1,0 +1,7 @@
+{
+  "enabled": true,
+  "prefabPath": "/root/.gradle/caches/modules-2/files-2.1/com.google.prefab/cli/2.1.0/aa32fec809c44fa531f01dcfb739b5b3304d3050/cli-2.1.0-all.jar",
+  "packages": [
+    "/root/.gradle/caches/8.14.3/transforms/f58d83fd0bbf0df60f4ac34b76668bb2/transformed/oboe-1.10.0/prefab"
+  ]
+}

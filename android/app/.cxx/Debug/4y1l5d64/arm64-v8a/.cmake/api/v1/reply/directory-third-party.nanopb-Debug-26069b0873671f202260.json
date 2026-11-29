@@ -1,0 +1,154 @@
+{
+	"backtraceGraph" : 
+	{
+		"commands" : 
+		[
+			"install"
+		],
+		"files" : 
+		[
+			"third-party/nanopb/CMakeLists.txt"
+		],
+		"nodes" : 
+		[
+			{
+				"file" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 85,
+				"parent" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 99,
+				"parent" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 124,
+				"parent" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 166,
+				"parent" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 177,
+				"parent" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 181,
+				"parent" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 185,
+				"parent" : 0
+			}
+		]
+	},
+	"installers" : 
+	[
+		{
+			"backtrace" : 1,
+			"component" : "Unspecified",
+			"destination" : "/usr/local/lib/python3.13/site-packages",
+			"paths" : 
+			[
+				"/home/user/orbit-play-android/android/app/.cxx/Debug/4y1l5d64/arm64-v8a/third-party/nanopb/nanopb"
+			],
+			"type" : "directory"
+		},
+		{
+			"backtrace" : 2,
+			"component" : "Unspecified",
+			"destination" : "bin",
+			"paths" : 
+			[
+				"/home/user/orbit-play-android/android/app/.cxx/Debug/4y1l5d64/arm64-v8a/third-party/nanopb/nanopb_generator.py"
+			],
+			"type" : "file"
+		},
+		{
+			"backtrace" : 3,
+			"component" : "Unspecified",
+			"destination" : "bin",
+			"paths" : 
+			[
+				"third-party/nanopb/generator/protoc-gen-nanopb",
+				"third-party/nanopb/generator/nanopb_generator"
+			],
+			"type" : "file"
+		},
+		{
+			"backtrace" : 4,
+			"component" : "Unspecified",
+			"destination" : "lib",
+			"paths" : 
+			[
+				"third-party/nanopb/libprotobuf-nanopbd.a"
+			],
+			"targetId" : "protobuf-nanopb-static::@001625ccb5111094bdf1",
+			"targetIndex" : 14,
+			"type" : "target"
+		},
+		{
+			"backtrace" : 5,
+			"component" : "Unspecified",
+			"destination" : "lib/cmake/nanopb",
+			"exportName" : "nanopb-targets",
+			"exportTargets" : 
+			[
+				{
+					"id" : "protobuf-nanopb-static::@001625ccb5111094bdf1",
+					"index" : 14
+				}
+			],
+			"paths" : 
+			[
+				"third-party/nanopb/CMakeFiles/Export/lib/cmake/nanopb/nanopb-targets.cmake"
+			],
+			"type" : "export"
+		},
+		{
+			"backtrace" : 6,
+			"component" : "Unspecified",
+			"destination" : "lib/cmake/nanopb",
+			"paths" : 
+			[
+				"third-party/nanopb/extra/nanopb-config.cmake",
+				"/home/user/orbit-play-android/android/app/.cxx/Debug/4y1l5d64/arm64-v8a/third-party/nanopb/nanopb-config-version.cmake"
+			],
+			"type" : "file"
+		},
+		{
+			"backtrace" : 7,
+			"component" : "Unspecified",
+			"destination" : "include/nanopb",
+			"paths" : 
+			[
+				"third-party/nanopb/pb.h",
+				"third-party/nanopb/pb_common.h",
+				"third-party/nanopb/pb_encode.h",
+				"third-party/nanopb/pb_decode.h"
+			],
+			"type" : "file"
+		}
+	],
+	"paths" : 
+	{
+		"build" : "third-party/nanopb",
+		"source" : "third-party/nanopb"
+	}
+}

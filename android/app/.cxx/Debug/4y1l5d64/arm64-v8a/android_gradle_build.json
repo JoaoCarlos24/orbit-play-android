@@ -1,0 +1,149 @@
+{
+  "buildFiles": [
+    "/home/user/orbit-play-android/android/build/native-deps/json-c/CMakeLists.txt",
+    "/home/user/orbit-play-android/android/build/native-deps/json-c/doc/CMakeLists.txt",
+    "/home/user/orbit-play-android/android/build/native-deps/miniupnp/miniupnpc/CMakeLists.txt",
+    "/home/user/orbit-play-android/android/third-party/chiaki-ng/CMakeLists.txt",
+    "/home/user/orbit-play-android/android/third-party/chiaki-ng/android/app/CMakeLists.txt",
+    "/home/user/orbit-play-android/android/third-party/chiaki-ng/cmake/FindJerasure.cmake",
+    "/home/user/orbit-play-android/android/third-party/chiaki-ng/cmake/FindNanopb.cmake",
+    "/home/user/orbit-play-android/android/third-party/chiaki-ng/cmake/FindOpenSSL.cmake",
+    "/home/user/orbit-play-android/android/third-party/chiaki-ng/cmake/FindSpeexDSP.cmake",
+    "/home/user/orbit-play-android/android/third-party/chiaki-ng/cmake/JsoncExternalProject.cmake",
+    "/home/user/orbit-play-android/android/third-party/chiaki-ng/cmake/MiniupnpcExternalProject.cmake",
+    "/home/user/orbit-play-android/android/third-party/chiaki-ng/lib/CMakeLists.txt",
+    "/home/user/orbit-play-android/android/third-party/chiaki-ng/lib/protobuf/CMakeLists.txt",
+    "/home/user/orbit-play-android/android/third-party/chiaki-ng/third-party/CMakeLists.txt",
+    "/home/user/orbit-play-android/android/third-party/chiaki-ng/third-party/curl/CMake/CurlSymbolHiding.cmake",
+    "/home/user/orbit-play-android/android/third-party/chiaki-ng/third-party/curl/CMake/FindLibidn2.cmake",
+    "/home/user/orbit-play-android/android/third-party/chiaki-ng/third-party/curl/CMake/FindLibpsl.cmake",
+    "/home/user/orbit-play-android/android/third-party/chiaki-ng/third-party/curl/CMake/FindLibssh2.cmake",
+    "/home/user/orbit-play-android/android/third-party/chiaki-ng/third-party/curl/CMake/FindNGHTTP2.cmake",
+    "/home/user/orbit-play-android/android/third-party/chiaki-ng/third-party/curl/CMake/Macros.cmake",
+    "/home/user/orbit-play-android/android/third-party/chiaki-ng/third-party/curl/CMake/OtherTests.cmake",
+    "/home/user/orbit-play-android/android/third-party/chiaki-ng/third-party/curl/CMake/PickyWarnings.cmake",
+    "/home/user/orbit-play-android/android/third-party/chiaki-ng/third-party/curl/CMake/Utilities.cmake",
+    "/home/user/orbit-play-android/android/third-party/chiaki-ng/third-party/curl/CMakeLists.txt",
+    "/home/user/orbit-play-android/android/third-party/chiaki-ng/third-party/curl/docs/CMakeLists.txt",
+    "/home/user/orbit-play-android/android/third-party/chiaki-ng/third-party/curl/docs/libcurl/CMakeLists.txt",
+    "/home/user/orbit-play-android/android/third-party/chiaki-ng/third-party/curl/docs/libcurl/opts/CMakeLists.txt",
+    "/home/user/orbit-play-android/android/third-party/chiaki-ng/third-party/curl/lib/CMakeLists.txt",
+    "/home/user/orbit-play-android/android/third-party/chiaki-ng/third-party/curl/lib/curl_config.h.cmake",
+    "/home/user/orbit-play-android/android/third-party/chiaki-ng/third-party/nanopb/CMakeLists.txt",
+    "/home/user/orbit-play-android/android/third-party/chiaki-ng/third-party/nanopb/extra/nanopb-config-version.cmake.in"
+  ],
+  "cleanCommandsComponents": [
+    [
+      "/opt/android-sdk/cmake/3.22.1/bin/ninja",
+      "-C",
+      "/home/user/orbit-play-android/android/app/.cxx/Debug/4y1l5d64/arm64-v8a",
+      "clean"
+    ]
+  ],
+  "buildTargetsCommandComponents": [
+    "/opt/android-sdk/cmake/3.22.1/bin/ninja",
+    "-C",
+    "/home/user/orbit-play-android/android/app/.cxx/Debug/4y1l5d64/arm64-v8a",
+    "{LIST_OF_TARGETS_TO_BUILD}"
+  ],
+  "libraries": {
+    "chiaki-jni::@f8df586724a096100da8": {
+      "toolchain": "toolchain",
+      "abi": "arm64-v8a",
+      "artifactName": "chiaki-jni",
+      "output": "/home/user/orbit-play-android/android/app/build/intermediates/cxx/Debug/4y1l5d64/obj/arm64-v8a/libchiaki-jni.so",
+      "runtimeFiles": [
+        "/root/.gradle/caches/8.14.3/transforms/f58d83fd0bbf0df60f4ac34b76668bb2/transformed/oboe-1.10.0/prefab/modules/oboe/libs/android.arm64-v8a/liboboe.so"
+      ]
+    },
+    "chiaki-lib::@306ed2d68c6501e8728f": {
+      "toolchain": "toolchain",
+      "abi": "arm64-v8a",
+      "artifactName": "chiaki-lib",
+      "output": "/home/user/orbit-play-android/android/app/.cxx/Debug/4y1l5d64/arm64-v8a/lib/libchiaki.a"
+    },
+    "chiaki-pb::@13ad6ad03a85683ed6f7": {
+      "toolchain": "toolchain",
+      "abi": "arm64-v8a",
+      "artifactName": "chiaki-pb"
+    },
+    "curl-generate-curl-config.1::@a87137946ab4f071174a": {
+      "toolchain": "toolchain",
+      "abi": "arm64-v8a",
+      "artifactName": "curl-generate-curl-config.1"
+    },
+    "curl-generate-mk-ca-bundle.1::@a87137946ab4f071174a": {
+      "toolchain": "toolchain",
+      "abi": "arm64-v8a",
+      "artifactName": "curl-generate-mk-ca-bundle.1"
+    },
+    "curl-man::@012158e063407478e010": {
+      "toolchain": "toolchain",
+      "abi": "arm64-v8a",
+      "artifactName": "curl-man"
+    },
+    "curl-opts-man::@00794521754b801f1a8b": {
+      "toolchain": "toolchain",
+      "abi": "arm64-v8a",
+      "artifactName": "curl-opts-man"
+    },
+    "distcheck::@b8f99ac22da5445c7845": {
+      "toolchain": "toolchain",
+      "abi": "arm64-v8a",
+      "artifactName": "distcheck"
+    },
+    "gf_complete::@4720cf6d3d773e70039b": {
+      "toolchain": "toolchain",
+      "abi": "arm64-v8a",
+      "artifactName": "gf_complete",
+      "output": "/home/user/orbit-play-android/android/app/.cxx/Debug/4y1l5d64/arm64-v8a/third-party/libgf_complete.a"
+    },
+    "jerasure::@4720cf6d3d773e70039b": {
+      "toolchain": "toolchain",
+      "abi": "arm64-v8a",
+      "artifactName": "jerasure",
+      "output": "/home/user/orbit-play-android/android/app/.cxx/Debug/4y1l5d64/arm64-v8a/third-party/libjerasure.a"
+    },
+    "json-c::@b8f99ac22da5445c7845": {
+      "toolchain": "toolchain",
+      "abi": "arm64-v8a",
+      "artifactName": "json-c",
+      "output": "/home/user/orbit-play-android/android/app/.cxx/Debug/4y1l5d64/arm64-v8a/_deps/json-c-build/libjson-c.a"
+    },
+    "libcurl_static::@27f252e8f2bb334dfb91": {
+      "toolchain": "toolchain",
+      "abi": "arm64-v8a",
+      "artifactName": "libcurl_static",
+      "output": "/home/user/orbit-play-android/android/app/.cxx/Debug/4y1l5d64/arm64-v8a/third-party/curl/lib/libcurl-d.a"
+    },
+    "libminiupnpc-static::@46bfbfecc5eff02558fb": {
+      "toolchain": "toolchain",
+      "abi": "arm64-v8a",
+      "artifactName": "libminiupnpc-static",
+      "output": "/home/user/orbit-play-android/android/app/.cxx/Debug/4y1l5d64/arm64-v8a/_deps/miniupnpc-build/libminiupnpc.a"
+    },
+    "nanopb_generator::@001625ccb5111094bdf1": {
+      "toolchain": "toolchain",
+      "abi": "arm64-v8a",
+      "artifactName": "nanopb_generator"
+    },
+    "protobuf-nanopb-static::@001625ccb5111094bdf1": {
+      "toolchain": "toolchain",
+      "abi": "arm64-v8a",
+      "artifactName": "protobuf-nanopb-static",
+      "output": "/home/user/orbit-play-android/android/app/.cxx/Debug/4y1l5d64/arm64-v8a/third-party/nanopb/libprotobuf-nanopbd.a"
+    }
+  },
+  "toolchains": {
+    "toolchain": {
+      "cCompilerExecutable": "/opt/android-sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/clang.lld",
+      "cppCompilerExecutable": "/opt/android-sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++.lld"
+    }
+  },
+  "cFileExtensions": [
+    "c"
+  ],
+  "cppFileExtensions": [
+    "cpp"
+  ]
+}
