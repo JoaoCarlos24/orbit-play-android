@@ -35,3 +35,5 @@ app/resources/*.elf
 *.tar.xz
 *.7z
 *.apk
+android/app/.cxx/
+OrbitPlay-android-build*.apk
