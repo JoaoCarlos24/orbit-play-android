@@ -76,8 +76,17 @@ jogar fora de casa, autoload, diagnósticos…) é reescrita.
 
 ## Aparelhos
 
-Android 8.0 (API 26) ou mais novo; APK com `arm64-v8a` (ARMv8, 64 bits) e `armeabi-v7a`
-(ARMv7, 32 bits).
+Android 8.0 (API 26) ou mais novo, só 64 bits: `arm64-v8a` (ARMv8). Python 3.13 embutido.
+
+## Compilar o APK
+
+```sh
+cd android
+./fetch-helper.sh                 # auxiliar oficial do PS5 0.8.1, conferido pelo SHA-256
+./gradlew assembleDebug           # app/build/outputs/apk/debug/app-debug.apk
+```
+
+Precisa do Android SDK (`local.properties` → `sdk.dir`), JDK 17+ e `python3.13` no PATH.
 
 ## Controles físicos
 
