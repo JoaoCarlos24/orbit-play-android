@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>Orbit Play</title>
+  <link rel="preload" href="fonts/PixelifySans.ttf" as="font" type="font/ttf" crossorigin>
+  <script src="platform.js"></script>
+  <link rel="stylesheet" href="player.css"><script defer src="player.js"></script>
+</head>
+<!-- The Android player's own layer, drawn over the video the app decodes (MediaCodec). The page
+     is transparent; what a finger does here reaches the PS5 through the app's bridge. -->
+<body>
+  <div id="stage" class="stage" aria-hidden="true"><div class="stage-picture"><span data-i18n>NOW PLAYING</span></div></div>
+  <!-- With a controller that has no touchpad (Xbox and others), the whole screen is the DualSense's touchpad. -->
+  <div id="screenpad" class="screenpad" aria-label="Touchpad" hidden></div>
+  <div id="pad" class="pad" aria-label="On-screen controller"></div>
+  <button id="orbit" class="orbit" type="button" aria-label="Menu" aria-expanded="false"><img src="brand/orbit-mark.png" alt="" width="28" height="28"></button>
+  <p id="notice" class="notice" role="status" aria-live="polite" hidden></p>
+  <pre id="stats" class="stats" hidden></pre>
+  <div id="menu" class="menu" hidden>
+    <div class="menu-head"><img src="brand/orbit-mark.png" alt="" width="34" height="34"><span class="now" data-i18n>NOW PLAYING</span><span id="menu-user" class="menu-user"></span></div>
+    <div class="menu-grid">
+      <button id="mic" type="button" data-command="mic"></button>
+      <button id="sound" type="button" data-command="sound"></button>
+      <button id="picture" type="button" data-command="picture"></button>
+      <button id="stats-button" type="button" data-command="stats" data-i18n>Stats</button>
+      <button id="keyboard" type="button" data-command="keyboard" data-i18n>Keyboard</button>
+      <button id="mini" type="button" data-command="mini" data-i18n>Mini player</button>
+      <button id="fullscreen" type="button" data-command="fullscreen" data-i18n>Full screen</button>
+      <button id="touch-toggle" type="button" data-command="touch"></button>
+      <button id="edit-layout" type="button" data-command="edit_layout" data-i18n>Edit layout</button>
+      <button id="guide-button" type="button" data-command="guide" data-i18n>Controls</button>
+      <button id="stop" class="stop" type="button" data-command="stop" data-i18n>Stop playing</button>
+    </div>
+    <button id="resume" class="resume" type="button"><span data-i18n>Back to game</span>  →</button>
+  </div>
+  <div id="guide" class="guide" hidden>
+    <div class="guide-card">
+      <p class="eyebrow" data-i18n>PLAYER / FIELD GUIDE</p>
+      <h1 data-i18n>Make your move.</h1>
+      <div id="guide-groups" class="guide-groups"></div>
+      <button id="guide-close" class="resume" type="button"><span data-i18n>Back to game</span>  →</button>
+    </div>
+  </div>
+  <form id="text" class="text-entry" hidden>
+    <label for="text-input" id="text-label">PS5</label>
+    <input id="text-input" autocomplete="off" spellcheck="false" enterkeyhint="send">
+    <div class="text-actions"><button class="resume" type="submit" data-i18n>Continue</button><button id="text-ps5" class="ghost" type="button" data-i18n>Use the PS5’s keyboard</button></div>
+  </form>
+  <div id="editbar" class="editbar" hidden>
+    <p data-i18n>Drag the buttons where your thumbs rest, and pinch one to resize it. Choose Done to keep the layout.</p>
+    <div class="edit-actions"><button id="edit-done" class="resume" type="button" data-i18n>Done</button><button id="edit-reset" class="ghost" type="button" data-i18n>Reset layout</button><button id="edit-cancel" class="ghost" type="button" data-i18n>Cancel</button></div>
+  </div>
+</body>
+</html>

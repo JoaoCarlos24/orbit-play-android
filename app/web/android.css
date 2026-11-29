@@ -1,0 +1,111 @@
+/* Orbit Play for Android: the same Bit Press interface, laid out for touch, a phone held upright
+   and a tablet, with room for the system's bars and the camera cut-out. Only applies when
+   platform.js names the page Android, so the desktop layout is unchanged. */
+.android-only{display:none}
+html[data-platform="android"] .android-only{display:block}
+html[data-platform="android"]{
+  --safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
+  --safe-left:env(safe-area-inset-left,0px);--safe-right:env(safe-area-inset-right,0px);
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none
+}
+html[data-platform="android"] body{
+  padding:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  background-attachment:scroll;-webkit-user-select:none;user-select:none;touch-action:manipulation
+}
+html[data-platform="android"] :is(input,textarea){-webkit-user-select:text;user-select:text}
+/* Touch has no hover: the pressed state shows instead. */
+html[data-platform="android"] :is(.solid,.secondary,.text-button,.menu-item,.picker-button,.choices span,.key-change,.key-add,.key-remove,.stepper button){transition:transform .06s steps(1)}
+html[data-platform="android"] .solid:active:not(:disabled){transform:translate(2px,2px);box-shadow:2px 2px 0 #171018;background:var(--cream);border-color:var(--cream)}
+html[data-platform="android"] :is(.secondary,.stepper button,.picker-button,.console-pick):active:not(:disabled){border-color:var(--yellow);color:var(--yellow)}
+html[data-platform="android"] .text-button:active:not(:disabled){color:var(--yellow)}
+
+/* Main menu: the keyboard hints make no sense without a keyboard. The selection brackets follow
+   the finger, so the item being pressed is the one that lights up. */
+html[data-platform="android"] .key-hints{display:none}
+html[data-platform="android"] .menu-item{min-height:52px;padding:6px 34px}
+html[data-platform="android"] .menu-item:active:not(:disabled){color:var(--yellow)}
+html[data-platform="android"] .menu-item:active:not(:disabled):before,
+html[data-platform="android"] .menu-item:active:not(:disabled):after{opacity:1}
+html[data-platform="android"] .footer{justify-content:space-between;padding:16px 24px 20px}
+
+/* Every control at least 48 px tall, as Android asks for touch targets. */
+html[data-platform="android"] :is(input:not([type="checkbox"]):not([type="radio"]),select,.picker-button){height:54px}
+html[data-platform="android"] .choices span{min-height:54px}
+html[data-platform="android"] .stepper button{width:58px}
+html[data-platform="android"] .text-button{min-height:48px;padding:10px 0}
+html[data-platform="android"] .secondary{min-height:50px}
+html[data-platform="android"] .check{min-height:48px}
+html[data-platform="android"] .check input{width:26px;height:26px;margin-top:0}
+html[data-platform="android"] .check input:after{width:14px;height:14px}
+html[data-platform="android"] .key-change,html[data-platform="android"] .key-add,html[data-platform="android"] .key-remove{min-height:44px}
+html[data-platform="android"] summary{min-height:48px}
+html[data-platform="android"] .picker-list li{padding:14px 16px}
+
+/* Screens that slide over the menu: their back link sits below the status bar and stays in reach
+   while the page scrolls. */
+html[data-platform="android"] .screen-dialog{padding:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);background-attachment:scroll;overscroll-behavior:contain}
+html[data-platform="android"] .dialog-back{position:sticky;top:0;z-index:3;background:linear-gradient(var(--ink) 70%,#35233400)}
+html[data-platform="android"] .home-button{top:calc(var(--safe-top) + 14px)}
+html[data-platform="android"] .review-dialog{margin:auto auto calc(var(--safe-bottom) + 12px);max-height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 24px)}
+
+/* The on-screen controller settings. */
+html[data-platform="android"] .layout-actions{margin:4px 0 8px}
+.keys-section{margin-top:36px}
+.keys-section>summary{font-size:24px;color:var(--yellow)}
+html[data-platform="desktop"] .keys-section{border-top:0;padding-top:0}
+html[data-platform="desktop"] .keys-section>summary{pointer-events:none}
+html[data-platform="desktop"] .keys-section>summary:before{display:none}
+html[data-platform="android"] #controls-form{display:flex;flex-direction:column}
+html[data-platform="android"] #touch-section{order:1}
+html[data-platform="android"] #pad-section{order:2}
+html[data-platform="android"] #keys-section{order:3}
+html[data-platform="android"] #controls-feedback{order:4}
+html[data-platform="android"] #controls-form>.actions{order:5}
+html[data-platform="android"] #touch-section .dialog-heading{margin-top:8px}
+
+/* Edit layout: the player's own layout, full screen, over everything. */
+.layout-dialog{margin:0;padding:0;border:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#000}
+.layout-dialog iframe{display:block;width:100%;height:100%;border:0}
+
+/* Held upright, the Bit Press art of the two sides moves to two corners: the right side's at the
+   top right, the left side's at the bottom left, as the same artwork turned to fit a phone. */
+@media (orientation:portrait){
+  html[data-platform="android"] body,html[data-platform="android"] .screen-dialog{
+    background:url('brand/bitpress-right.png') right -6vw top -6vh/auto 50vh no-repeat,
+               url('brand/bitpress-left.png') left -10vw bottom -8vh/auto 58vh no-repeat,var(--ink)}
+  html[data-platform="android"] body[data-screen="console"]{background:url('brand/bitpress-right.png') right -5vw top -5vh/auto 30vh no-repeat,var(--ink)}
+  html[data-platform="android"] .screen-dialog{background:url('brand/bitpress-right.png') right -5vw top -5vh/auto 30vh no-repeat,var(--ink)}
+}
+/* Phones held upright: the wordmark and the menu share the height, the steps wrap. */
+@media (max-width:480px){
+  html[data-platform="android"] .masthead{padding-top:9vh}
+  html[data-platform="android"] main{padding:5vh 16px 16px}
+  html[data-platform="android"] .title-menu{gap:clamp(6px,1.6vh,18px)}
+  html[data-platform="android"] .menu-item{font-size:clamp(21px,6vw,30px);padding:4px 30px;white-space:nowrap}
+  html[data-platform="android"] .home-status{font-size:18px;margin-top:clamp(18px,3.5vh,36px)}
+  html[data-platform="android"] .footer{font-size:13px;padding:12px 20px 18px;flex-direction:column;gap:4px;align-items:center;text-align:center}
+  html[data-platform="android"] .update-links{align-items:center}
+  html[data-platform="android"] .footer .update-notice{text-align:center}
+  html[data-platform="android"] .dialog-content{padding:4px 20px 56px}
+  html[data-platform="android"] .dialog-back{padding:14px 20px}
+  html[data-platform="android"] .console-screen{padding:0}
+  html[data-platform="android"] body[data-screen="console"] .masthead{padding-top:68px;width:200px}
+  html[data-platform="android"] .steps{gap:18px;font-size:17px;flex-wrap:wrap}
+  html[data-platform="android"] h2{font-size:30px}
+  html[data-platform="android"] .launch-row{flex-direction:column;align-items:stretch}
+  html[data-platform="android"] .launch-row .secondary{width:100%}
+  html[data-platform="android"] .input-row .solid{width:100%}
+  html[data-platform="android"] #primary{flex:1 1 100%}
+  html[data-platform="android"] .settings-actions{flex-direction:column;align-items:flex-start;gap:0}
+  html[data-platform="android"] .loader-ports{gap:12px}
+  html[data-platform="android"] .pad-live{justify-content:space-between}
+}
+/* Phones on their side outside the player, and short screens: a smaller wordmark. */
+@media (max-height:520px) and (orientation:landscape){
+  html[data-platform="android"] .masthead{width:min(56%,90vh);padding-top:3vh}
+  html[data-platform="android"] main{padding-top:2vh}
+  html[data-platform="android"] .title-menu{gap:2px}
+  html[data-platform="android"] .menu-item{font-size:26px;min-height:44px}
+  html[data-platform="android"] .home-status{margin-top:10px;font-size:17px}
+  html[data-platform="android"] .footer{padding:6px 24px 10px}
+}
