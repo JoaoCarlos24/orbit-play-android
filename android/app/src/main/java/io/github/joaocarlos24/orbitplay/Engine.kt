@@ -68,8 +68,11 @@ class EngineProcess(private val context: Context) {
             "register" -> register(req)
             "stream" -> {
                 current = this
-                context.startActivity(Intent(context, PlayerActivity::class.java)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("request", req.toString()))
+                // Opened over the app's own screen, in its task, as the desktop opens its player window.
+                val from = Orbit.activity ?: context
+                val intent = Intent(from, PlayerActivity::class.java).putExtra("request", req.toString())
+                if (from !is android.app.Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                from.startActivity(intent)
             }
             else -> { error("ORBIT_PLAY_ENGINE_ERROR"); exit(1) }
         }

@@ -202,6 +202,13 @@ class PlayerActivity : Activity() {
         if (isFinishing) shutdown()
     }
 
+    // Leaving the player (home, recents, another app) ends the stream, as closing the desktop's
+    // player window does; the mini player (picture-in-picture) keeps it.
+    override fun onStop() {
+        super.onStop()
+        if (!isFinishing && !isChangingConfigurations && !(Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInPictureInPictureMode)) finish()
+    }
+
     override fun onDestroy() {
         shutdown()
         engine?.player = null
@@ -261,4 +268,5 @@ class PlayerActivity : Activity() {
 object Orbit {
     @Volatile var origin = ""
     @Volatile var token = ""
+    @Volatile var activity: Activity? = null
 }
