@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="640" viewBox="0 0 1280 640">
+  <rect width="1280" height="640" fill="#352334"/>
+  <image xlink:href="brand/orbit-mark.png" x="70" y="158" width="330" height="330"/>
+  <image xlink:href="brand/orbit-play-wordmark.png" x="425" y="95" width="770" height="266"/>
+  <!-- The pixel font draws 5 like an S, so the line naming the PS5 uses a system font. -->
+  <text x="450" y="405" font-family="Helvetica Neue" font-weight="600" font-size="38" fill="#f4ebd4">Remote Play for your jailbroken PS5</text>
+  <g font-family="Pixelify Sans">
+    <text x="450" y="463" font-size="27" fill="#f0ef64">Free · Open source · No PSN sign-in</text>
+    <text x="450" y="535" font-size="23" fill="#f4ebd4">Mac · Windows · Linux</text>
+  </g>
+</svg>

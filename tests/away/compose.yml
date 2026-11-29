@@ -1,0 +1,61 @@
+# Play away from home, end to end, without a PS5. Two homes behind their own
+# NAT routers and Orbit Play's public server on the "internet":
+#
+#   console  - home1: the Orbit Play helper with the real Orbit Link engine
+#              (mock PS5 platform) and stand-ins for the Remote Play ports
+#   computer - home2, and at first also home1 (at home): the Orbit Play app's
+#              service, helper client and the bundled Orbit Link node
+#
+# run.sh builds the programs, then takes the computer away from home1, also
+# behind carrier routers that change ports in a range and at random (router.sh),
+# and finally sets up a new computer from anywhere with the console page's away
+# code (away_code.py).
+name: orbit-play-away
+x-runtime: &runtime
+  build: { context: ., dockerfile: runtime.Dockerfile }
+  cap_add: [NET_ADMIN]
+  volumes: ["./:/tests:ro", "./.out/bin:/away:ro", "../..:/src:ro"]
+x-router: &router
+  build: { context: ../../link/tests/e2e, dockerfile: router.Dockerfile }
+  cap_add: [NET_ADMIN]
+  sysctls: { net.ipv4.ip_forward: 1 }
+  volumes: ["../../link/tests/e2e:/tests:ro"]
+services:
+  public:
+    build: { context: ../../link, dockerfile: docker/Dockerfile, target: server }
+    environment:
+      ORBIT_LINK_PUBLIC_HOST: 11.77.0.10
+      ORBIT_LINK_ADMIN_PASSWORD: away-admin-password
+      ORBIT_LINK_OPEN_NETWORKS: "on"
+      ORBIT_LINK_RELAY: "off"
+    networks: { internet: { ipv4_address: 11.77.0.10 } }
+  router1:
+    <<: *router
+    networks:
+      internet: { ipv4_address: 11.77.0.21 }
+      home1: { ipv4_address: 172.31.1.2 }
+  router2:
+    <<: *router
+    networks:
+      internet: { ipv4_address: 11.77.0.22 }
+      home2: { ipv4_address: 172.31.2.2 }
+  console:
+    <<: *runtime
+    environment: { GATEWAY: 172.31.1.2 }
+    entrypoint: ["sh", "/tests/console.sh"]
+    networks: { home1: { ipv4_address: 172.31.1.10 } }
+  computer:
+    <<: *runtime
+    environment: { GATEWAY: 172.31.2.2 }
+    entrypoint: ["sh", "-c", "ip route replace default via $$GATEWAY && exec sleep infinity"]
+    networks:
+      home2: { ipv4_address: 172.31.2.10 }
+      home1: { ipv4_address: 172.31.1.20 }
+# The same ranges as Link's own test (its router script expects them): the
+# routers do all the NAT, and the "internet" uses
+# an ordinary range that only exists inside Docker while the test runs.
+x-bridge: &bridge { com.docker.network.bridge.enable_ip_masquerade: "false" }
+networks:
+  internet: { driver_opts: *bridge, ipam: { config: [{ subnet: 11.77.0.0/24 }] } }
+  home1: { driver_opts: *bridge, ipam: { config: [{ subnet: 172.31.1.0/24 }] } }
+  home2: { driver_opts: *bridge, ipam: { config: [{ subnet: 172.31.2.0/24 }] } }

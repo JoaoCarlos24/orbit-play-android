@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#352334">
+  <title>Orbit Play</title>
+  <link rel="icon" href="/assets/orbit-mark.png" type="image/png">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <div class="split">
+      <section class="identity" aria-label="Orbit Play">
+        <div class="wordmark"><img src="/assets/orbit-play-wordmark.png" alt="Orbit Play" width="2172" height="724"></div>
+        <div class="logo-frame"><img class="logo" src="/assets/orbit-mark.png" alt="" width="1254" height="1254"></div>
+      </section>
+      <section class="connection" aria-labelledby="title">
+        <h1 id="title" data-i18n>Trust your computer</h1>
+        <p class="intro" data-i18n>Open Orbit Play on your computer.</p>
+        <div class="network">{{NETWORK}}</div>
+        <p class="label" id="code-label" data-i18n>Trust code</p>
+        <div class="code" aria-labelledby="code-label">{{TRUST_CODE}}</div>
+      </section>
+    </div>
+    <div class="instructions">
+      <p class="lead" data-i18n>Enter this address, then use the code to trust your computer.</p>
+      <p data-i18n>Stay logged into the user you want to play as.<br>Account setup is reviewed in the Orbit Play app.</p>
+    </div>
+  </main>
+  <footer><span><span data-i18n>Local connection</span> · <a href="/away" data-i18n>Play away from home</a> · <a href="/computers" data-i18n>Trusted computers</a></span><span>Orbit Play {{VERSION}}</span></footer>
+</body>
+</html>
