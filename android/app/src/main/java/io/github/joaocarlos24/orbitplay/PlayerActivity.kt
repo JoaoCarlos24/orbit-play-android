@@ -103,7 +103,7 @@ class PlayerActivity : Activity() {
         surface.holder.addCallback(object : SurfaceHolder.Callback {
             override fun surfaceCreated(holder: SurfaceHolder) { session?.setSurface(holder.surface) }
             override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {}
-            override fun surfaceDestroyed(holder: SurfaceHolder) { session?.setSurface(null) }
+            override fun surfaceDestroyed(holder: SurfaceHolder) { if (!stopping) session?.setSurface(null) }
         })
     }
 
@@ -132,7 +132,10 @@ class PlayerActivity : Activity() {
         }
     }
 
+    @Volatile private var stopping = false
+
     private fun event(event: com.metallic.chiaki.lib.Event) {
+        if (stopping) return
         when (event) {
             is ConnectedEvent -> { connected = true; engine?.emit("ORBIT_PLAY_CONNECTED") }
             is LoginPinRequestEvent -> engine?.emit("ORBIT_PLAY_LOGIN_PIN:" + if (event.pinIncorrect) "1" else "0")
@@ -154,6 +157,7 @@ class PlayerActivity : Activity() {
     }
 
     private fun send() {
+        if (stopping) return
         val physical = pad?.state ?: ControllerState()
         session?.setControllerState(touch or physical)
     }
@@ -184,8 +188,12 @@ class PlayerActivity : Activity() {
     override fun onResume() { super.onResume(); pushState() }
 
     override fun onDestroy() {
-        session?.let { it.stop(); it.dispose() }
+        // Stopped and freed off the main thread: freeing joins Chiaki's threads, which may still be
+        // delivering a last event, and the surface must be let go of first.
+        stopping = true
+        val ending = session
         session = null
+        ending?.let { s -> runCatching { s.setSurface(null) }; Thread { runCatching { s.stop(); s.dispose() } }.start() }
         engine?.player = null
         // As the desktop worker: 0 when the person closed the player, 2 when the PS5 ended it.
         engine?.exit(when (quit) { null -> 0; 1 -> 1; else -> 2 })
@@ -219,7 +227,7 @@ class PlayerActivity : Activity() {
         @JavascriptInterface fun command(name: String) {
             runOnUiThread {
                 when (name) {
-                    "stop" -> finish()
+                    "stop" -> { stopping = true; finish() }
                     "picture" -> { picture = when (picture) { "fit" -> "fill"; "fill" -> "stretch"; else -> "fit" }; place() }
                     "fullscreen" -> immersive(settings.optBoolean("fullscreen", true).not().also { settings.put("fullscreen", it) })
                     "mini" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
