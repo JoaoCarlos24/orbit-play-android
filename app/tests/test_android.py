@@ -50,13 +50,14 @@ class AndroidSettingsTests(unittest.TestCase):
     def test_touch_and_motion_defaults(self):
         value = settings.validate({})
         self.assertTrue(value['touch'])
+        self.assertTrue(value['touch_screen_pad'])
         self.assertEqual((value['touch_size'], value['touch_opacity'], value['motion_sensitivity']), ('medium', 70, 5))
         self.assertFalse(value['motion_aim'])
         self.assertEqual(value['touch_layout'], {})
 
     def test_touch_settings_are_validated(self):
         for bad in ({'touch_size': 'huge'}, {'touch_opacity': 10}, {'touch_opacity': 70.0},
-                    {'motion_sensitivity': 0}, {'touch': 'yes'}, {'touch_layout': {'nose': {}}},
+                    {'motion_sensitivity': 0}, {'touch': 'yes'}, {'touch_screen_pad': 1}, {'touch_layout': {'nose': {}}},
                     {'touch_layout': {'dpad': {'x': 2, 'y': .5, 'scale': 1}}},
                     {'touch_layout': {'dpad': {'x': .2, 'y': .5, 'scale': 3}}},
                     {'touch_layout': {'dpad': {'x': True, 'y': .5, 'scale': 1}}}):

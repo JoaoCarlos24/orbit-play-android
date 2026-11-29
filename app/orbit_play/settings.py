@@ -11,7 +11,7 @@ DEFAULTS = {"resolution": 720, "fps": 60, "bitrate": 10000, "reconnect": True,
             "keyboard": True, "remote_control": False, "power_off": False, "fullscreen": False,
             "mouse_aim": False, "mouse_sensitivity": 5, "keys": default_keymap(), "pad": default_pad(),
             # Android: the on-screen controller and aiming with the motion sensor.
-            "touch": True, "touch_size": "medium", "touch_opacity": 70, "touch_vibrate": True,
+            "touch": True, "touch_size": "medium", "touch_opacity": 70, "touch_vibrate": True, "touch_screen_pad": True,
             "touch_layout": {}, "motion_aim": False, "motion_sensitivity": 5}
 CODECS = ("h264", "hevc")
 RUMBLE = ("off", "weak", "normal", "strong")
@@ -51,7 +51,7 @@ def validate(value):
     if type(result["mouse_sensitivity"]) is not int or not 1 <= result["mouse_sensitivity"] <= 10:
         raise FlowError("settings", tr("Choose a mouse sensitivity from 1 to 10."))
     if (type(result["touch"]) is not bool or type(result["touch_vibrate"]) is not bool
-            or type(result["motion_aim"]) is not bool or result["touch_size"] not in TOUCH_SIZES):
+            or type(result["motion_aim"]) is not bool or type(result["touch_screen_pad"]) is not bool or result["touch_size"] not in TOUCH_SIZES):
         raise FlowError("settings", tr("Invalid playback settings."))
     if type(result["touch_opacity"]) is not int or not 20 <= result["touch_opacity"] <= 100:
         raise FlowError("settings", tr("Choose an opacity from 20 to 100%."))

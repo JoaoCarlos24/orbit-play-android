@@ -198,7 +198,7 @@ function render(next) {
   const stopLabels = {playing:N('Stop playing'),connecting:N('Stop connecting'),passcode:N('Stop connecting'),pairing:N('Stop pairing'),reconnecting:N('Stop reconnecting')};
   $('play').textContent=state.cancellable ? t(stopLabels[stage] || 'Stop') : t('Start playing');
   $('play').disabled=pending || (busy && !state.cancellable);
-  for(const id of ['find','launch','trust','primary','back','host','code','forget','manager-port','loader-port','autostart','game','power-off','away-off','link-server','link-code','away-code','anywhere-trust','anywhere-server','join','save-settings','resolution','fps','codec','bitrate','hardware-decoding','picture','sound','keyboard','remote-control','reconnect','rumble','triggers','haptics','save-controls','touch','touch-size','touch-opacity','touch-vibrate','motion-aim','motion-sensitivity','edit-layout']) $(id).disabled=busy;
+  for(const id of ['find','launch','trust','primary','back','host','code','forget','manager-port','loader-port','autostart','game','power-off','away-off','link-server','link-code','away-code','anywhere-trust','anywhere-server','join','save-settings','resolution','fps','codec','bitrate','hardware-decoding','picture','sound','keyboard','remote-control','reconnect','rumble','triggers','haptics','save-controls','touch','touch-size','touch-opacity','touch-vibrate','touch-screen-pad','motion-aim','motion-sensitivity','edit-layout']) $(id).disabled=busy;
   $('send-passcode').disabled=pending;
   syncPickers();
   syncBitrate();
@@ -684,7 +684,7 @@ $('controls').addEventListener('click',async()=>{
   keymap=copyKeymap(settings.keys || controlsInfo.defaults);capture=null;
   $('mouse-aim').checked=settings.mouse_aim===true;$('sensitivity').value=settings.mouse_sensitivity || 5;
   $('touch').checked=settings.touch!==false;setChoice('touch-size',settings.touch_size || 'medium');
-  $('touch-opacity').value=settings.touch_opacity || 70;$('touch-vibrate').checked=settings.touch_vibrate!==false;
+  $('touch-opacity').value=settings.touch_opacity || 70;$('touch-vibrate').checked=settings.touch_vibrate!==false;$('touch-screen-pad').checked=settings.touch_screen_pad!==false;
   $('motion-aim').checked=settings.motion_aim===true;$('motion-sensitivity').value=settings.motion_sensitivity || 5;
   touchLayout=JSON.parse(JSON.stringify(settings.touch_layout || {}));
   for(const stepper of steppers) {fieldError(stepper.id);stepper.sync();}
@@ -706,7 +706,7 @@ $('controls-form').addEventListener('submit',async event=>{
   if(!fieldError('touch-opacity',Number.isInteger(opacity) && opacity>=20 && opacity<=100?'':t('Choose an opacity from 20 to 100%.'))) return;
   if(!fieldError('motion-sensitivity',Number.isInteger(motion) && motion>=1 && motion<=10?'':t('Choose a motion sensitivity from 1 to 10.'))) return;
   await act('settings',{keys:keymap,mouse_aim:$('mouse-aim').checked,mouse_sensitivity:sensitivity,pad:padmap,
-    touch:$('touch').checked,touch_size:choice('touch-size'),touch_opacity:opacity,touch_vibrate:$('touch-vibrate').checked,
+    touch:$('touch').checked,touch_size:choice('touch-size'),touch_opacity:opacity,touch_vibrate:$('touch-vibrate').checked,touch_screen_pad:$('touch-screen-pad').checked,
     touch_layout:touchLayout,motion_aim:$('motion-aim').checked,motion_sensitivity:motion});
   controlsNote(state.error ? state.message : t('Controls saved for your next stream.'));
 });

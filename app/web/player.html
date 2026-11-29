@@ -13,6 +13,8 @@
      is transparent; what a finger does here reaches the PS5 through the app's bridge. -->
 <body>
   <div id="stage" class="stage" aria-hidden="true"><div class="stage-picture"><span data-i18n>NOW PLAYING</span></div></div>
+  <!-- With a controller that has no touchpad (Xbox and others), the whole screen is the DualSense's touchpad. -->
+  <div id="screenpad" class="screenpad" aria-label="Touchpad" hidden></div>
   <div id="pad" class="pad" aria-label="On-screen controller"></div>
   <button id="orbit" class="orbit" type="button" aria-label="Menu" aria-expanded="false"><img src="brand/orbit-mark.png" alt="" width="28" height="28"></button>
   <p id="notice" class="notice" role="status" aria-live="polite" hidden></p>

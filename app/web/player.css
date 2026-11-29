@@ -26,6 +26,8 @@ html[data-picture="stretch"] .stage-picture{aspect-ratio:auto;width:100%;height:
 .pad{position:fixed;inset:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0);
   opacity:var(--pad-alpha);transition:opacity .25s}
 .pad.away{opacity:0;pointer-events:none}
+.screenpad{position:fixed;inset:0;z-index:1;touch-action:none}
+.screenpad .finger{position:absolute;width:5vmin;height:5vmin;margin:-2.5vmin 0 0 -2.5vmin;border:2px solid var(--yellow);background:#f0ef6433;pointer-events:none}
 .part{position:absolute;transform:translate(-50%,-50%) scale(calc(var(--pad-scale) * var(--s,1)));transform-origin:center}
 .key{display:grid;place-items:center;border:2px solid var(--cream);background:#352334b8;color:var(--cream);
   font-size:3.4vmin;font-weight:600;box-shadow:.6vmin .6vmin 0 #17101899;line-height:1}

@@ -96,10 +96,17 @@ footer{font-size:14px;color:var(--muted)}
           <iframe id="player" title="Orbit Play, player em paisagem" src="app/player.html?platform=android" width="915" height="412"></iframe>
         </div></div>
         <div class="cap"><b>Celular deitado · player</b><a href="app/player.html?platform=android">Abrir em tela cheia</a></div>
+        <div class="tabs pads" role="group" aria-label="Simular controle físico" style="margin-top:12px">
+          <button type="button" aria-selected="true" data-pad="none">Sem controle</button>
+          <button type="button" aria-selected="false" data-pad="ps5">DualSense conectado</button>
+          <button type="button" aria-selected="false" data-pad="xbox">Xbox conectado</button>
+        </div>
+        <p id="pad-note" class="muted" style="font-size:14px;margin:0">Controle na tela visível. Toque na tela para mostrar os botões de novo se ocultá-los.</p>
         <div class="how">
           <h3>Experimente</h3>
           <ol>
             <li>No celular: <b class="px">Começar a jogar</b> → escolha o console salvo <b class="px">Sala</b>, ou digite outro IP e use o código <b class="px">123456</b>.</li>
+            <li>Abaixo do player: simule um DualSense ou um controle de Xbox conectado.</li>
             <li>No player: aperte os botões (vários dedos funcionam), deslize no touchpad, toque no botão Orbit no topo para o menu.</li>
             <li>Em <b class="px">Controles</b> → <b class="px">Editar layout</b>: arraste e faça pinça nos botões.</li>
             <li>Em <b class="px">Configurações</b> troque o idioma; o app recarrega nele.</li>
@@ -165,7 +172,7 @@ footer{font-size:14px;color:var(--muted)}
 {
 const SHOTS = {
   celular: ['portrait', [['menu', 'Menu principal'], ['encontrar', 'Encontrar o console'], ['confiar', 'Código de confiança'], ['pareando', 'Pareando'], ['pronto', 'Pronto, com Iniciar em'], ['jogando', 'Durante a transmissão'], ['reproducao', 'Reprodução'], ['controles', 'Controles: controle na tela'], ['controle-fisico', 'Controles: controle físico'], ['configuracoes', 'Configurações']]],
-  player: ['landscape', [['player', 'Analógico, ✕ e R2 apertados'], ['player-menu', 'Menu Orbit'], ['player-stats', 'Estatísticas e imagem esticada'], ['player-guia', 'Guia de controles'], ['player-texto', 'Digitar no PS5'], ['editar-layout', 'Editar layout']]],
+  player: ['landscape', [['player', 'Analógico, ✕ e R2 apertados'], ['player-menu', 'Menu Orbit'], ['player-xbox', 'Controle de Xbox: a tela vira touchpad'], ['player-stats', 'Estatísticas e imagem esticada'], ['player-guia', 'Guia de controles'], ['player-texto', 'Digitar no PS5'], ['editar-layout', 'Editar layout']]],
   tablet: ['landscape', [['tablet-deitado', 'Tablet deitado'], ['tablet', 'Tablet em pé']]],
 };
 const gallery = document.getElementById('gallery');
@@ -173,9 +180,9 @@ function show(tab) {
   const [shape, items] = SHOTS[tab];
   gallery.innerHTML = '<div class="grid ' + shape + '">' + items.map(([file, text]) =>
     '<figure><img loading="lazy" src="shots/' + file + '.jpg" alt="' + text + '"><figcaption>' + text + '</figcaption></figure>').join('') + '</div>';
-  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+  document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
 }
-document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => show(b.dataset.tab)));
+document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => show(b.dataset.tab)));
 show('celular');
 
 const FUNCS = [
@@ -209,6 +216,7 @@ const FUNCS = [
   ['Mini player sempre por cima (T)', 'Picture-in-Picture do Android', 'nativo'],
   ['Guia de controles (F1)', 'Controles, no menu Orbit', 'ui'],
   ['Touchpad, botão mute e movimento do DualSense', 'Faixa de touchpad na tela + os do DualSense conectado', 'ui'],
+  ['—', 'Controle físico esconde os botões da tela; sem touchpad (Xbox), a tela inteira vira o touchpad', 'new'],
   ['Mantém o computador acordado', 'Tela ligada durante a transmissão', 'nativo'],
   ['Lugar e tamanho da janela do player', 'Não se aplica: tela cheia em paisagem', 'na'],
   ['Idioma (26 línguas)', 'Iguais; "computador" vira "aparelho"', 'ui'],
@@ -221,6 +229,16 @@ document.getElementById('funcs').innerHTML = FUNCS.map(([a, b, s]) =>
   '<tr><td>' + a + '</td><td>' + b + '</td><td><span class="chip ' + LABEL[s][0] + '">' + LABEL[s][1] + '</span></td></tr>').join('');
 document.getElementById('n-funcs').textContent = FUNCS.length;
 
+// Simulated physical controllers, as the app reports them to the player.
+const PADS = {none: [{connected: false}, 'Controle na tela visível. Toque na tela para mostrar os botões de novo se ocultá-los.'],
+  ps5: [{connected: true, kind: 'ps5', touchpad: true}, 'DualSense: os botões da tela somem e o touchpad do próprio controle é usado.'],
+  xbox: [{connected: true, kind: 'xbox', touchpad: false}, 'Xbox: os botões da tela somem e a tela inteira vira o touchpad do DualSense. Deslize para arrastar, toque para clicar.']};
+document.querySelectorAll('[data-pad]').forEach(b => b.addEventListener('click', () => {
+  const [state, note] = PADS[b.dataset.pad];
+  try { document.getElementById('player').contentWindow.OrbitPlayer.update({controller: state}); } catch (error) {}
+  document.querySelectorAll('[data-pad]').forEach(o => o.setAttribute('aria-selected', String(o === b)));
+  document.getElementById('pad-note').textContent = note;
+}));
 // The two live frames, scaled to their device boxes.
 function fit(screen, frame, w) {
   const scale = screen.clientWidth / w;

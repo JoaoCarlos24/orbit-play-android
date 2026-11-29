@@ -57,5 +57,8 @@
   "Tap anywhere to go back to the game": "Toque em qualquer lugar para voltar ao jogo",
   "Use the PS5’s keyboard": "Usar o teclado do PS5",
   "Not saved.": "Não salvo.",
-  "Inputs release when you switch away.": "Os comandos são soltos quando você sai do app."
+  "Inputs release when you switch away.": "Os comandos são soltos quando você sai do app.",
+  "Use the screen as the touchpad when the controller has none": "Usar a tela como touchpad quando o controle não tiver um",
+  "With an Xbox controller or another one without a touchpad, the on-screen buttons hide and the whole screen works as the DualSense’s touchpad: slide to swipe, tap to click.": "Com um controle de Xbox ou outro sem touchpad, os botões da tela somem e a tela inteira funciona como o touchpad do DualSense: deslize para arrastar, toque para clicar.",
+  "The screen is now the touchpad": "A tela agora é o touchpad"
 }

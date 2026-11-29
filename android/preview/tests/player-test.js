@@ -36,6 +36,7 @@ const assert = require('assert');
   await touch('touchMove', [{x: dpad.x + dpad.w*.42, y: dpad.y - dpad.h*.42, id: 1}, {x: stick.x + stick.w, y: stick.y, id: 2}]);
   await touch('touchStart', [{x: dpad.x + dpad.w*.42, y: dpad.y - dpad.h*.42, id: 1}, {x: stick.x + stick.w, y: stick.y, id: 2}, {x: cross.x, y: cross.y, id: 3}]);
   await p2.waitForTimeout(100);
+  let s = await last();
   assert.deepStrictEqual(s.buttons.sort(), ['cross', 'right', 'up']);
   assert.deepStrictEqual(s.left, [1, 0]);
   await p2.screenshot({path: out + '-pressed.png'});
@@ -56,9 +57,28 @@ const assert = require('assert');
   const r2 = await box('[data-button="r2"]');
   await touch('touchStart', [{x: r2.x, y: r2.y, id: 6}]); await p2.waitForTimeout(60); s = await last(); assert.strictEqual(s.r2, 1);
   await touch('touchEnd', []); await p2.waitForTimeout(60); s = await last(); assert.strictEqual(s.r2, 0);
-  // A connected controller hides the on-screen one; menu commands reach the app.
-  await p2.evaluate(() => OrbitPlayer.update({controller: true}));
+  // An Xbox controller: the buttons hide and the whole screen is the touchpad.
+  await p2.evaluate(() => OrbitPlayer.update({controller: {connected: true, kind: 'xbox', touchpad: false}}));
   assert.ok(await p2.$eval('#pad', el => el.classList.contains('away')));
+  assert.ok(await p2.$eval('#screenpad', el => !el.hidden), 'screen is the touchpad');
+  await p2.evaluate(() => { window.sent = []; });
+  await touch('touchStart', [{x: 100, y: 300, id: 7}]); await p2.waitForTimeout(60);
+  await touch('touchMove', [{x: 700, y: 300, id: 7}]); await p2.waitForTimeout(60);
+  s = await last(); assert.strictEqual(s.touches.length, 1); assert.ok(s.touches[0].x > 1300, JSON.stringify(s.touches));
+  assert.deepStrictEqual(s.buttons, [], 'a swipe presses nothing');
+  await touch('touchEnd', []); await p2.waitForTimeout(60);
+  await touch('touchStart', [{x: 450, y: 200, id: 8}]); await touch('touchEnd', []); await p2.waitForTimeout(60);
+  assert.ok(await p2.evaluate(() => window.sent.some(s => s.buttons.includes('touchpad'))), 'a tap clicks');
+  await p2.screenshot({path: out + '-xbox.png'});
+  // A DualSense has its own touchpad: the screen is left alone.
+  await p2.evaluate(() => OrbitPlayer.update({controller: {connected: true, kind: 'ps5', touchpad: true}}));
+  assert.ok(await p2.$eval('#screenpad', el => el.hidden)); assert.ok(await p2.$eval('#pad', el => el.classList.contains('away')));
+  await touch('touchStart', [{x: 450, y: 200, id: 9}]); await touch('touchEnd', []); await p2.waitForTimeout(60);
+  assert.ok(await p2.$eval('#pad', el => el.classList.contains('away')), 'a touch does not bring the buttons back while a controller is on');
+  // Unplugged: the buttons come back.
+  await p2.evaluate(() => OrbitPlayer.update({controller: {connected: false}}));
+  assert.ok(!(await p2.$eval('#pad', el => el.classList.contains('away'))));
+  await p2.evaluate(() => OrbitPlayer.update({controller: {connected: true, kind: 'xbox', touchpad: false}}));
   await p2.tap('#orbit'); await p2.tap('#mic'); await p2.tap('#mini'); await p2.tap('#stop');
   assert.deepStrictEqual(await p2.evaluate(() => window.commands), ['mic', 'mini', 'stop']);
   assert.strictEqual(await p2.evaluate(() => OrbitPlayer.back()), true);

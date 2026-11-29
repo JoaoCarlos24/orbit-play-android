@@ -18,7 +18,7 @@
   const DEFAULT_SETTINGS = {resolution: 720, fps: 60, bitrate: 10000, reconnect: true, codec: 'h264', hardware_decoding: true,
     rumble: 'normal', triggers: true, haptics: true, sound: true, picture: 'fit', keyboard: true, remote_control: false,
     power_off: false, fullscreen: true, mouse_aim: false, mouse_sensitivity: 5, keys: null, pad: null,
-    touch: true, touch_size: 'medium', touch_opacity: 70, touch_vibrate: true, touch_layout: {}, motion_aim: false, motion_sensitivity: 5};
+    touch: true, touch_size: 'medium', touch_opacity: 70, touch_vibrate: true, touch_screen_pad: true, touch_layout: {}, motion_aim: false, motion_sensitivity: 5};
   const GAMES = [{id: 'PPSA01234', name: 'Astro Rally', platform: 'ps5'}, {id: 'PPSA05678', name: 'Pixel Knights', platform: 'ps5'},
     {id: 'CUSA00001', name: 'Retro Racer', platform: 'ps4'}];
   let s = store.get('state') || {

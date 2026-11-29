@@ -1,10 +1,13 @@
 // The Android player's layer. The app decodes the PS5's video under this transparent page and
 // gives it a bridge, window.OrbitAndroid:
-//   controller(json)  the on-screen controller's state, sent on every change
+//   controller(json)  the on-screen controller's state, sent on every change (and the screen's
+//                     touches when it stands in for the touchpad of a controller without one)
 //   command(name)     mic, sound, picture, stats, keyboard, mini, fullscreen, stop
 //   text(value, done) what was typed for the PS5; vibrate(ms); layout(json) from Edit layout
 //   token()           the interface's session token, for the page's own API calls
 // and calls back window.OrbitPlayer.update({...}), .askText(label, text) and .back().
+// update({controller: {connected, kind, touchpad}}) tells it about a physical controller: kind is
+// 'ps5', 'ps4', 'xbox', 'switch' or 'other'; touchpad says whether it has one of its own.
 // Without a bridge the page is a preview: a stand-in picture, and the menu answers by itself.
 'use strict';
 const $ = id => document.getElementById(id);
@@ -180,15 +183,15 @@ function touchAt(finger, x, y) {
 }
 function down(event) {
   if (EDIT) return editDown(event);
-  if (pad.classList.contains('away')) { showPad(); return; }
-  const part = event.target.closest && event.target.closest('.part');
+  const screen = event.target.closest && event.target.closest('#screenpad');
+  const part = screen || (event.target.closest && event.target.closest('.part'));
   if (!part) return;
   event.preventDefault();
   part.setPointerCapture(event.pointerId);
   const finger = {part, buttons: []};
   fingers.set(event.pointerId, finger);
   const stick = part.querySelector('[data-stick]');
-  const touchpad = part.querySelector('.touchpad');
+  const touchpad = screen || part.querySelector('.touchpad');
   if (stick) {
     finger.stick = stick.dataset.stick; finger.stickEl = stick; stick.classList.add('held');
     moveStick(finger, event.clientX, event.clientY);
@@ -233,6 +236,8 @@ pad.addEventListener('pointerdown', down);
 pad.addEventListener('pointermove', move);
 pad.addEventListener('pointerup', up);
 pad.addEventListener('pointercancel', up);
+const screenpad = $('screenpad');
+for (const [name, handler] of [['pointerdown', down], ['pointermove', move], ['pointerup', up], ['pointercancel', up]]) screenpad.addEventListener(name, handler);
 document.addEventListener('contextmenu', event => event.preventDefault());
 // Leaving the app or the page lets every input go, as the desktop player does.
 function releaseAll() {
@@ -240,12 +245,19 @@ function releaseAll() {
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) releaseAll(); });
 
-// A connected controller hides the on-screen one; touching the screen brings it back.
-let controllerConnected = false, padHidden = false;
-function showPad() { pad.classList.remove('away'); padHidden = false; syncMenu(); }
-function hidePad() { releaseAll(); pad.classList.add('away'); padHidden = true; syncMenu(); }
+// A connected controller hides the on-screen one. A controller without a touchpad gets the whole
+// screen as its touchpad; with none connected, touching the screen brings the buttons back.
+let controllerConnected = false, controllerTouchpad = false, padHidden = false;
+function syncScreenpad() {
+  const on = !EDIT && controllerConnected && !controllerTouchpad && padHidden && settings.touch_screen_pad !== false;
+  if (!on && !screenpad.hidden) releaseAll();
+  screenpad.hidden = !on;
+  return on;
+}
+function showPad() { pad.classList.remove('away'); padHidden = false; syncScreenpad(); syncMenu(); }
+function hidePad() { releaseAll(); pad.classList.add('away'); padHidden = true; syncScreenpad(); syncMenu(); }
 document.addEventListener('pointerdown', event => {
-  if (!EDIT && padHidden && settings.touch !== false && !event.target.closest('.menu,.orbit,.guide,.text-entry')) showPad();
+  if (!EDIT && padHidden && !controllerConnected && settings.touch !== false && !event.target.closest('.menu,.orbit,.guide,.text-entry')) showPad();
 }, true);
 
 // ---- The Orbit menu: the desktop's player bar.
@@ -400,9 +412,13 @@ window.OrbitPlayer = {
     for (const name of ['mic', 'sound', 'user', 'fullscreen']) if (name in next) view[name] = next[name];
     if ('picture' in next) { settings.picture = next.picture; document.documentElement.dataset.picture = next.picture; }
     if ('stats' in next) $('stats').textContent = next.stats;
-    if ('controller' in next && next.controller !== controllerConnected) {
-      controllerConnected = next.controller;
-      if (controllerConnected) hidePad(); else if (settings.touch !== false) showPad();
+    if ('controller' in next) {
+      const c = next.controller, connected = c === true || !!(c && c.connected), touchpad = !!(c && c.touchpad === true);
+      if (connected !== controllerConnected || touchpad !== controllerTouchpad) {
+        controllerConnected = connected; controllerTouchpad = touchpad;
+        if (connected) { hidePad(); if (!screenpad.hidden) notice(t('The screen is now the touchpad')); }
+        else if (settings.touch !== false) showPad(); else syncScreenpad();
+      }
     }
     if ('notice' in next) notice(next.notice);
     syncMenu();

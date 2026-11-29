@@ -74,6 +74,40 @@ jogar fora de casa, autoload, diagnósticos…) é reescrita.
 | `--play`, `--game`, `--power-off` (atalho) | Atalho fixado na tela inicial do Android com as mesmas opções |
 | `--state-dir` (dois streams) | Não se aplica no Android (um stream por vez) |
 
+## Aparelhos
+
+Android 8.0 (API 26) ou mais novo; APK com `arm64-v8a` (ARMv8, 64 bits) e `armeabi-v7a`
+(ARMv7, 32 bits).
+
+## Controles físicos
+
+Quando um controle conecta, os botões da tela somem sozinhos (opção **Mostrar o controle na
+tela**; voltam no menu Orbit → **Mostrar controles** ou ao desconectar o controle).
+
+- **Controle sem touchpad (Xbox, 8BitDo, genéricos):** a tela inteira vira o touchpad do
+  DualSense: deslizar move os dedos no touchpad do PS5, tocar é o clique (opção **Usar a tela
+  como touchpad quando o controle não tiver um**).
+- **DualSense (PS5) e DualShock 4:** usa o touchpad do próprio controle; a tela fica livre.
+
+O app identifica o controle pelo fabricante do `InputDevice` (Sony 054C = PlayStation) e manda
+para o player `update({controller: {connected, kind, touchpad}})`.
+
+DualSense, o que o app vai usar (a confirmar no aparelho na fase 2):
+
+| Recurso | USB | Bluetooth |
+| --- | --- | --- |
+| Botões, analógicos, gatilhos analógicos, botão PS, Create/Options, mute | Sim | Sim |
+| Touchpad (dedos e clique) | Sim | Sim (Android 12+, driver `hid-playstation`) |
+| Giroscópio/acelerômetro (mira por movimento do PS5) | Sim | Sim (Android 12+, sensores do `InputDevice`) |
+| Vibração (fraca/normal/forte) | Sim | Sim |
+| Barra de luz e LEDs do jogador | Sim | Android 12+ (`LightsManager`) |
+| Gatilhos adaptativos | Sim (HID pelo USB host) | Limitado: o Android não dá acesso HID direto pelo Bluetooth sem root |
+| Hápticos do DualSense (os do PS5, não só vibração) | A validar (áudio USB de 4 canais) | Viram vibração, como no computador |
+| Microfone e alto-falante do controle | A validar | Não |
+
+No Android 8 a 11 o DualSense por Bluetooth funciona como controle comum (botões, analógicos,
+gatilhos, vibração); touchpad e giroscópio pelo Bluetooth dependem do Android 12+.
+
 ## Testes
 
 ```sh

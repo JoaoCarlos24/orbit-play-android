@@ -81,6 +81,7 @@
  "The PS5 could not save this computer’s key for play away from home. Check its storage, then try again.": "O PS5 não conseguiu salvar a chave deste aparelho para o jogo fora de casa. Verifique o armazenamento dele e tente novamente.",
  "The new release has no package for this computer yet. Choose See what’s new to download it.": "A nova versão ainda não tem pacote para este aparelho. Escolha Ver novidades para baixá-la.",
  "The pairing engine on this computer could not finish. Export diagnostics from Console setup → Profile & connection options.": "O mecanismo de pareamento deste aparelho não conseguiu concluir. Exporte o diagnóstico em Configuração do console → Opções de perfil e conexão.",
+ "The screen is now the touchpad": "A tela agora é o touchpad",
  "This PS5 could not remove its saved computers. Restart the PS5 and try again.": "Este PS5 não conseguiu remover os aparelhos salvos. Reinicie o PS5 e tente novamente.",
  "This PS5 could not save this computer, so it will ask for its code again after its helper restarts.": "Este PS5 não conseguiu salvar este aparelho, então vai pedir o código de novo depois que o auxiliar reiniciar.",
  "This PS5 is not paired on this computer yet. Pair it in Console setup, then use the shortcut again.": "Este PS5 ainda não está pareado neste aparelho. Pareie-o em Configuração do console e use o atalho de novo.",
@@ -98,9 +99,11 @@
  "Type on the PS5 with this computer’s keyboard": "Digitar no PS5 com o teclado do Android",
  "Use a trusted local network. Pairings are stored privately on this computer. The helper’s control channel uses local HTTP.": "Use uma rede local confiável. Os pareamentos ficam guardados de forma privada neste aparelho. O canal de controle do auxiliar usa HTTP local.",
  "Use the PS5’s keyboard": "Usar o teclado do PS5",
+ "Use the screen as the touchpad when the controller has none": "Usar a tela como touchpad quando o controle não tiver um",
  "Vibrate when a button is pressed": "Vibrar ao apertar um botão",
  "When the PS5 asks for text, such as a search, a text box opens in the player. <strong>Enter</strong> sends it to the PS5; <strong>Esc</strong> switches to the PS5’s own keyboard.": "Quando o PS5 pedir um texto, como uma busca, o teclado do Android abre no player. <strong>Enter</strong> envia ao PS5; <strong>Voltar</strong> muda para o teclado do próprio PS5.",
  "When the window or screen is a different shape from the picture: <strong>Fit</strong> shows all of it with black bars, <strong>Fill</strong> fills the window and crops the edges, <strong>Stretch</strong> stretches it to the window. In the player, <strong>Picture fit</strong> (B unless you changed it under Controls) switches between them.": "Quando a tela tem um formato diferente da imagem: <strong>Ajustar</strong> mostra tudo com barras pretas, <strong>Preencher</strong> ocupa a tela e corta as bordas, <strong>Esticar</strong> estica a imagem até a tela. No player, <strong>Imagem</strong> no menu Orbit alterna entre eles.",
+ "With an Xbox controller or another one without a touchpad, the on-screen buttons hide and the whole screen works as the DualSense’s touchpad: slide to swipe, tap to click.": "Com um controle de Xbox ou outro sem touchpad, os botões da tela somem e a tela inteira funciona como o touchpad do DualSense: deslize para arrastar, toque para clicar.",
  "Your pairing is saved for this PS5 user. Use a controller or the player’s keyboard controls.": "Seu pareamento está salvo para este usuário do PS5. Use um controle ou os controles na tela.",
  "{name} at {address} is removed from this computer, with its pairing. Your other PS5s stay. To use it again, find it and enter its trust code.": "{name} em {address} é removido deste aparelho, com o pareamento dele. Seus outros PS5 continuam. Para usá-lo de novo, encontre-o e digite o código de confiança dele."
 }
