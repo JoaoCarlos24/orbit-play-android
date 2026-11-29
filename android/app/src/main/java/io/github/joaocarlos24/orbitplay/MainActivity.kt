@@ -55,6 +55,7 @@ class MainActivity : Activity() {
             }
         }
         setContentView(web)
+        web.loadDataWithBaseURL(null, page("Orbit Play", "Iniciando… / Starting…"), "text/html", "utf-8", null)
         if (BuildConfig.DEBUG) WebView.setWebContentsDebuggingEnabled(true)
         thread(name = "orbit-service") { startService() }
     }
@@ -72,7 +73,13 @@ class MainActivity : Activity() {
             Os.setenv("ORBIT_PLAY_ROOT", root.absolutePath, true)
             Os.setenv("ORBIT_PLAY_PLATFORM", "android", true)
             if (!Python.isStarted()) Python.start(AndroidPlatform(this))
-            val module = Python.getInstance().getModule("orbit_play.android")
+            val py = Python.getInstance()
+            // Python may already be running (PyApplication starts it with the app), and its
+            // os.environ is read when it starts: set the folders there before orbit_play loads.
+            val environ = py.getModule("os").get("environ")!!
+            environ.callAttr("__setitem__", "ORBIT_PLAY_ROOT", root.absolutePath)
+            environ.callAttr("__setitem__", "ORBIT_PLAY_PLATFORM", "android")
+            val module = py.getModule("orbit_play.android")
             val state = File(filesDir, "state").apply { mkdirs() }
             val languages = LocaleList.getDefault().toLanguageTags()
             val started = JSONObject(module.callAttr("start", state.absolutePath, languages).toString())
@@ -82,11 +89,19 @@ class MainActivity : Activity() {
         } catch (error: Throwable) {
             Log.e(TAG, "The service did not start", error)
             runOnUiThread {
-                web.loadData("<body style='background:#352334;color:#f4ebd4;font:18px sans-serif;padding:24px'>" +
-                    "Orbit Play could not start: " + android.text.Html.escapeHtml(error.toString()) + "</body>", "text/html", "utf-8")
+                web.loadDataWithBaseURL(null, page("Orbit Play não iniciou / could not start",
+                    android.text.Html.escapeHtml(error.toString())), "text/html", "utf-8", null)
             }
         }
     }
+
+    /** A plain page in the app's colours, while the service starts or when it could not. */
+    private fun page(title: String, text: String) =
+        "<meta name='viewport' content='width=device-width,initial-scale=1'>" +
+        "<body style='margin:0;min-height:100vh;display:flex;flex-direction:column;justify-content:center;" +
+        "align-items:center;background:#352334;color:#f4ebd4;font:17px sans-serif;padding:24px;text-align:center'>" +
+        "<h1 style='color:#f0ef64;font:600 32px monospace;margin:0 0 16px'>$title</h1>" +
+        "<p style='max-width:34em;line-height:1.5;word-break:break-word'>$text</p></body>"
 
     private fun copyAssets(path: String, target: File) {
         val children = assets.list(path) ?: emptyArray()
