@@ -1,0 +1,25 @@
+# Publishes each APK pushed to this branch as a GitHub release (tag android-buildN).
+name: Release APK
+on:
+  push:
+    branches: [apk-releases]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish the newest APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          apk=$(ls OrbitPlay-android-build*.apk | sort -V | tail -1)
+          n=${apk#OrbitPlay-android-build}; n=${n%.apk}
+          tag=android-build$n
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$apk" --clobber
+          else
+            gh release create "$tag" "$apk" --target main --title "Orbit Play Android — build $n" \
+              --notes "APK para Android 8+ (arm64-v8a). Instale por cima da versão anterior."
+          fi
