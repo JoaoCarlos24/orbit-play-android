@@ -103,7 +103,8 @@ class EngineProcess(private val context: Context) {
                     is RegistEventFailed -> { error("ORBIT_PLAY_REGISTRATION_FAILED"); exit(1) }
                     is RegistEventCanceled -> { error("ORBIT_PLAY_REGISTRATION_FAILED"); exit(1) }
                 }
-                regist?.dispose()
+                // Freed off the native thread that called back: freeing joins that thread.
+                Thread { regist?.dispose() }.start()
             }
         } catch (error: Throwable) {
             Log.e("OrbitPlay", "Registration did not start", error)

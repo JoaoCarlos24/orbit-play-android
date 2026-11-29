@@ -310,6 +310,10 @@ class Service:
                 except Exception:
                     pass
         except Exception:
+            if ANDROID:
+                # Android's log stays on the device (adb logcat); the desktop never prints this.
+                import traceback
+                traceback.print_exc()
             self.error(FlowError('internal', tr('Orbit Play could not finish. Find the console again and retry.')))
             self.record(action, 'internal')
         finally:
