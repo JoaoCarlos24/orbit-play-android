@@ -16,7 +16,7 @@ from . import i18n, link, loader, updater, updates
 from .controller_check import Probe
 from .helper import PORT as HELPER_PORT, FlowError, Helper, lan_address
 from .i18n import N_, tr
-from .runtime import ROOT, check_command, engine_command
+from .runtime import ANDROID, PLATFORM, ROOT, check_command, engine_command
 from .settings import defaults, validate
 
 # Firmware this beta has been checked on with real hardware. Others may work.
@@ -196,7 +196,8 @@ class Service:
                         update=self.update_available(), link=self.link_snapshot(),
                         self_update=self.update_target is not None and updater.package_tag() is not None,
                         consoles=self.consoles_snapshot(), autostart=self._autostart_state(),
-                        games=list(self.games or []), game=self._chosen_game(), language=i18n.language())
+                        games=list(self.games or []), game=self._chosen_game(), language=i18n.language(),
+                        platform=PLATFORM)
 
     def record(self, operation, result, native=None, key=None, step=None, code=None):
         # Callers supply fixed identifiers, never exception text or connection data.
@@ -264,7 +265,8 @@ class Service:
                 self.state['stage'] = 'pair'
 
     def start(self, action, values):
-        if action in ('passcode', 'update_check', 'open_update', 'controller_open', 'controller_close', 'controller_rumble', 'language'):
+        if action in ('passcode', 'update_check', 'open_update', 'controller_open', 'controller_close', 'controller_rumble', 'language',
+                      'touch_layout'):
             # These answer or configure the running app, so they never wait for it.
             getattr(self, action)(values)
             return
@@ -309,6 +311,10 @@ class Service:
                 except Exception:
                     pass
         except Exception:
+            if ANDROID:
+                # Android's log stays on the device (adb logcat); the desktop never prints this.
+                import traceback
+                traceback.print_exc()
             self.error(FlowError('internal', tr('Orbit Play could not finish. Find the console again and retry.')))
             self.record(action, 'internal')
         finally:
@@ -1029,6 +1035,14 @@ class Service:
             raise FlowError('remote_play_disabled', tr('Enable Remote Play for this profile using its existing account ID.'))
         return signature
 
+    def touch_layout(self, values):
+        """The on-screen controller's layout from Edit layout in the player, saved during the stream."""
+        preferences = validate(self.preferences | {'touch_layout': values.get('layout', {})})
+        with self.lock:
+            self.preferences = preferences
+        self.saved['settings'] = preferences
+        self._save()
+
     def settings(self, values):
         # Playback and Controls each save their own fields; keep the others.
         preferences = validate(self.preferences | values)
@@ -1092,8 +1106,8 @@ class Service:
                                      if kind == 'prepare' else tr('Backup restored. Restart your PS5 and run the helper again. Any assigned account ID was retained to protect newer saves.'))
 
     def _register(self, payload):
-        process = subprocess.Popen(engine_command(), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                   stderr=subprocess.PIPE, text=True, cwd=ROOT)
+        process = self._engine(stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE, text=True, cwd=ROOT)
         deadline = time.monotonic() + 35
         try:
             data = json.dumps(payload)
@@ -1289,6 +1303,17 @@ class Service:
             pass
 
     @staticmethod
+    def _engine(**options):
+        """The engine worker: a process of its own on a computer; on Android the app's native
+        engine, which speaks the same request line and markers (android.native.open_engine)."""
+        if ANDROID:
+            from . import android
+            if android.native is None or not hasattr(android.native, 'open_engine'):
+                raise FlowError('engine_unavailable', tr('The Android player is not in this build yet.'))
+            return android.engine_process(options)
+        return subprocess.Popen(engine_command(), **options)
+
+    @staticmethod
     def _terminate(process):
         if process and process.poll() is None:
             process.terminate()
@@ -1300,8 +1325,8 @@ class Service:
 
     def _stream(self):
         self.check_cancel()
-        process = subprocess.Popen(engine_command(), cwd=ROOT, stdin=subprocess.PIPE,
-                                   stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        process = self._engine(cwd=ROOT, stdin=subprocess.PIPE,
+                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
         with self.lock:
             self.player = process
         markers = queue.Queue()
@@ -1562,7 +1587,7 @@ class Service:
         choice = self.saved.get('language')
         return {'language': i18n.language(), 'choice': choice if choice in i18n.CODES else '',
                 'right_to_left': i18n.right_to_left(), 'languages': [list(entry) for entry in i18n.LANGUAGES],
-                'catalogue': i18n.catalogue(i18n.language())}
+                'catalogue': i18n.catalogue(i18n.language()), 'platform': PLATFORM}
 
     # The controller check on the Controls screen: outside a stream, which reads the controller itself.
 

@@ -103,6 +103,10 @@ def collect():
     phrases = []
     phrases += page_phrases(ROOT / 'app/web/index.html')
     phrases += script_phrases(ROOT / 'app/web/app.js', ('t', 'N'))
+    # The Android player's layer (app/web/player.*) and the Android wording layer's own phrases.
+    phrases += page_phrases(ROOT / 'app/web/player.html')
+    phrases += script_phrases(ROOT / 'app/web/player.js', ('t',))
+    phrases += sorted(json.loads((ROOT / 'i18n/android/manual/pt-BR.json').read_text(encoding='utf-8')))
     for path in sorted((ROOT / 'app/orbit_play').glob('*.py')):
         phrases += python_phrases(path)
     for path in sorted((ROOT / 'ps5/web').glob('*.html')):
