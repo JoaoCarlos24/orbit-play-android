@@ -45,9 +45,11 @@ class PlayerActivity : Activity() {
     private var session: Session? = null
     private lateinit var surface: SurfaceView
     private lateinit var overlay: WebView
+    private lateinit var statsView: android.widget.TextView
     private lateinit var frame: FrameLayout
     private var settings = JSONObject()
     private var picture = "fit"
+    private var route = "home"
     private var quit: Int? = null
     private var connected = false
     private var pad: Controllers.Pad? = null
@@ -74,6 +76,7 @@ class PlayerActivity : Activity() {
         engine = EngineProcess.current
         val request = JSONObject(intent.getStringExtra("request") ?: "{}")
         settings = request.optJSONObject("settings") ?: JSONObject()
+        route = request.optString("route", "home")
         picture = settings.optString("picture", "fit")
         pad = Controllers.Pad(settings.optJSONObject("pad"))
         keys = Keys(settings.optJSONObject("keys"))
@@ -84,6 +87,14 @@ class PlayerActivity : Activity() {
         }.apply { setBackgroundColor(Color.BLACK) }
         surface = SurfaceView(this)
         frame.addView(surface, FrameLayout.LayoutParams(0, 0, Gravity.CENTER))
+        // Stats: a small opaque native label in a corner, drawn once, not a layer of the page.
+        statsView = android.widget.TextView(this).apply {
+            setBackgroundColor(Color.rgb(0x16, 0x0f, 0x19)); setTextColor(Color.rgb(0xf4, 0xeb, 0xd4))
+            typeface = android.graphics.Typeface.MONOSPACE; textSize = 11f
+            val pad = (6 * resources.displayMetrics.density).toInt(); setPadding(pad, pad / 2, pad, pad / 2)
+            visibility = View.GONE; isClickable = false; isFocusable = false
+        }
+        frame.addView(statsView, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.START))
         overlay = WebView(this).apply {
             setBackgroundColor(Color.TRANSPARENT)
             settings.javaScriptEnabled = true
@@ -296,7 +307,8 @@ class PlayerActivity : Activity() {
             "mini" -> mini()
             "sound" -> { sound = !sound; OrbitNative.setSound(sound); js("OrbitPlayer.update(${JSONObject().put("sound", sound)})") }
             "mic" -> toggleMic()
-            "stats" -> js("OrbitPlayer.update(${JSONObject().put("stats", stats())})")
+            "stats" -> if (statsView.visibility == View.VISIBLE) statsView.visibility = View.GONE
+                       else { statsView.text = stats(); statsView.visibility = View.VISIBLE }
             "ps5_keyboard" -> { typing = false; if (ptr != 0L) OrbitNative.keyboardReject(ptr) }
             "guide" -> js("OrbitPlayer.command && OrbitPlayer.command('guide')")
         }
@@ -327,13 +339,15 @@ class PlayerActivity : Activity() {
         super.onPictureInPictureModeChanged(inMini, newConfig)
         // The small window shows the video only; the controls come back with the full screen.
         overlay.visibility = if (inMini) View.INVISIBLE else View.VISIBLE
+        if (inMini) statsView.visibility = View.GONE
         if (!inMini) { immersive(settings.optBoolean("fullscreen", true)); pushState() }
     }
 
     private fun stats(): String {
         val res = settings.optInt("resolution", 720); val fps = settings.optInt("fps", 60)
         val codec = if (settings.optString("codec") == "hevc") "HEVC" else "H.264"
-        return "${res}p · $fps fps · ${settings.optInt("bitrate", 10000) / 1000} Mbps\n$codec · MediaCodec\n" +
+        val via = getString(if (route == "away") R.string.route_away else R.string.route_home)
+        return "${res}p · $fps fps · ${settings.optInt("bitrate", 10000) / 1000} Mbps\n$codec · MediaCodec\n$via\n" +
             (Controllers.describe(this).optString("name").ifEmpty { "—" })
     }
 

@@ -72,7 +72,8 @@ def start(state_dir, languages=''):
     server = Server(service, 0)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     threading.Thread(target=service.watch_updates, daemon=True).start()
-    threading.Thread(target=service.start_link, daemon=True).start()
+    # Orbit Link starts only when the PS5 doesn't answer at home (find_away), not with the app:
+    # on a phone it would otherwise keep its tunnel and checks running at home for nothing.
     _running = json.dumps({'url': server.origin + '/', 'token': server.token})
     return _running
 

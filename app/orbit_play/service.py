@@ -47,6 +47,19 @@ GAMES = 300
 GAME_NAME = 128
 
 
+def same_network(host):
+    """Whether this computer's own address on the way to host is in host's /24: then the PS5 is
+    most likely at home, and its local address gets the full time to answer."""
+    import socket
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+            probe.connect((host, 9))  # no packet is sent: this only picks the route
+            own = probe.getsockname()[0]
+    except (OSError, ValueError):
+        return False
+    return own.split('.')[:3] == str(host).split('.')[:3]
+
+
 def identity(status):
     try:
         raw = base64.b64decode(status['account_id'], validate=True)
@@ -503,8 +516,10 @@ class Service:
         self.games = None
         self.setup_available = False
         away = self.saved_link(host) is not None
-        if away:
-            # Away from home the local address never answers; don't wait long for it.
+        if away and not same_network(host):
+            # Away from home the local address never answers; don't wait long for it. On the
+            # PS5's own network it gets the usual time, so a slow answer at home doesn't send
+            # the stream the long way round through Orbit Link.
             self.helper.timeout = 2
         with self.lock:
             self.state.update(stage='find', host=host, user=None, preparation=None)
@@ -1356,7 +1371,7 @@ class Service:
                 registration = dict(registration, host='127.0.0.1')
             # The player keeps its control socket in this copy's own folder (see --state-dir).
             process.stdin.write(json.dumps({'action': 'stream', 'registration': registration, 'settings': self.preferences,
-                                            'state_dir': str(Path(self.store.path).resolve()),
+                                            'state_dir': str(Path(self.store.path).resolve()), 'route': self.route,
                                             'language': i18n.language()}) + '\n')
             process.stdin.flush()
             reader.start()

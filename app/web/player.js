@@ -295,7 +295,8 @@ function syncMenu() {
   $('fullscreen').classList.toggle('on', view.fullscreen);
   $('touch-toggle').textContent = padHidden ? t('Show controls') : t('Hide controls');
   $('menu-user').textContent = view.user;
-  $('stats').hidden = !view.stats;
+  // In the app the stats are a small native label: nothing is drawn over the video from here.
+  $('stats').hidden = !view.stats || !!bridge;
 }
 let noticeTimer = null;
 function notice(text) {

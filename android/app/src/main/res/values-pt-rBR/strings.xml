@@ -2,4 +2,6 @@
 <resources>
     <string name="mic_failed">Não foi possível abrir o microfone.</string>
     <string name="mic_blocked">Permita o microfone para o Orbit Play em Configurações do Android → Apps → Orbit Play → Permissões.</string>
+    <string name="route_home">Conexão: rede local</string>
+    <string name="route_away">Conexão: Orbit Link</string>
 </resources>
