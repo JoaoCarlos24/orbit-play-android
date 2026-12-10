@@ -280,7 +280,8 @@ class PlayerActivity : Activity() {
     private var screenButtons = 0U
     private var screenTouches = arrayOf(com.metallic.chiaki.lib.ControllerTouch(), com.metallic.chiaki.lib.ControllerTouch())
 
-    private fun js(code: String) = runOnUiThread { overlay.evaluateJavascript(code, null) }
+    @Volatile private var gone = false
+    private fun js(code: String) = runOnUiThread { if (!gone) overlay.evaluateJavascript(code, null) }
 
     /** The PS5 asks for text: Android's keyboard in the player layer, or the PS5's own keyboard. */
     private val keyboard = object : OrbitNative.KeyboardListener {
@@ -372,6 +373,7 @@ class PlayerActivity : Activity() {
     }
 
     private fun pushState() {
+        if (gone) return
         val state = JSONObject().put("controller", Controllers.describe(this)).put("settings", settings)
         overlay.evaluateJavascript("window.OrbitPlayer && OrbitPlayer.update($state)", null)
     }
@@ -447,6 +449,14 @@ class PlayerActivity : Activity() {
 
     override fun onDestroy() {
         shutdown()
+        decay.removeCallbacksAndMessages(null)
+        // Each stream has its own page over the video: free it, or every stream would keep one.
+        gone = true
+        runCatching {
+            overlay.removeJavascriptInterface("OrbitAndroid")
+            frame.removeView(overlay)
+            overlay.stopLoading(); overlay.destroy()
+        }
         engine?.player = null
         // As the desktop worker: 0 when the person closed the player, 2 when the PS5 ended it.
         engine?.exit(when (quit) { null -> 0; 1 -> 1; else -> 2 })

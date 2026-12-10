@@ -155,8 +155,12 @@ class MainActivity : Activity() {
 
     // Back from the player or the mini player: the page must still be the interface, not the
     // blank background.
+    // Out of sight the page stops asking the service for its state (see poll() in app.js).
+    override fun onPause() { super.onPause(); web.onPause() }
+
     override fun onResume() {
         super.onResume()
+        web.onResume()
         Orbit.activity = this
         if (origin.isEmpty()) return
         web.evaluateJavascript("(location.href.indexOf(" + JSONObject.quote(origin) + ") === 0 && !!document.querySelector('body *')) ? 'ok' : 'blank'") { result ->

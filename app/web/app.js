@@ -783,6 +783,9 @@ async function poll(){
     if(!pending)render(next);
     if(!loaded){loaded=true;if(document.activeElement===document.body)$('play').focus({preventScroll:true});}
   } catch(error){feedback(error.message,true);}
-  setTimeout(poll,900);
+  // While the page is out of sight (the player has the screen, the app is in the background)
+  // it asks nothing: the next look at it asks at once.
+  if(document.hidden) document.addEventListener('visibilitychange',poll,{once:true});
+  else setTimeout(poll,900);
 }
 start();
