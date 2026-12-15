@@ -143,7 +143,12 @@ class PlayerActivity : Activity() {
             // the same surface, which MediaCodec scales by itself.
             override fun surfaceCreated(holder: SurfaceHolder) { attach(holder) }
             override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) { attach(holder) }
-            override fun surfaceDestroyed(holder: SurfaceHolder) { attached = null; runCatching { session?.setSurface(null) } }
+            // Never setSurface(null) while the stream runs: chiaki-ng's decoder then takes its codec
+            // lock twice (set_surface, then kill_decoder) and the app's main thread waits forever,
+            // which froze the whole app (blank screens) after leaving it during a stream. The
+            // decoder keeps its codec; a new surface is swapped in by attach(), and shutdown()
+            // frees everything when the player closes.
+            override fun surfaceDestroyed(holder: SurfaceHolder) { attached = null }
         })
     }
 
