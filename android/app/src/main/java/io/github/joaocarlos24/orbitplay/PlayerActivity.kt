@@ -49,6 +49,7 @@ class PlayerActivity : Activity() {
     private lateinit var frame: FrameLayout
     private var settings = JSONObject()
     private var picture = "fit"
+    private var wifiLock: android.net.wifi.WifiManager.WifiLock? = null
     private var route = "home"
     private var quit: Int? = null
     private var connected = false
@@ -73,6 +74,17 @@ class PlayerActivity : Activity() {
         super.onCreate(savedInstanceState)
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        // Wi-Fi without power saving while streaming (low-latency mode on Android 10+, as game
+        // streaming apps do): the radio no longer naps between packets, which shows as stutter.
+        wifiLock = runCatching {
+            @Suppress("DEPRECATION")
+            val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) android.net.wifi.WifiManager.WIFI_MODE_FULL_LOW_LATENCY
+                       else android.net.wifi.WifiManager.WIFI_MODE_FULL_HIGH_PERF
+            (applicationContext.getSystemService(WIFI_SERVICE) as android.net.wifi.WifiManager)
+                .createWifiLock(mode, "OrbitPlay:stream").apply { setReferenceCounted(false); acquire() }
+        }.getOrNull()
+        // A steady clock speed instead of bursts and throttling, where the device offers it.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) runCatching { window.setSustainedPerformanceMode(true) }
         engine = EngineProcess.current
         val request = JSONObject(intent.getStringExtra("request") ?: "{}")
         settings = request.optJSONObject("settings") ?: JSONObject()
@@ -430,6 +442,7 @@ class PlayerActivity : Activity() {
     /** As chiaki-ng's own player: stop and free the session before the surface goes away. */
     private fun shutdown() {
         stopping = true
+        runCatching { wifiLock?.release() }; wifiLock = null
         mic.stop(); phoneAim?.stop(); padMotion?.stop()
         runCatching { (getSystemService(INPUT_SERVICE) as android.hardware.input.InputManager).unregisterInputDeviceListener(devices) }
         OrbitNative.uninstall()
