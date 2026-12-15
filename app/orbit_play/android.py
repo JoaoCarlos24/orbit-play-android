@@ -69,12 +69,33 @@ def start(state_dir, languages=''):
     service.probe = AndroidProbe()
     if languages:
         service.follow_system([tag for tag in str(languages).split(',') if tag])
-    server = Server(service, 0)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
+    global _service
+    _service = service
+    _serve(service)
     threading.Thread(target=service.watch_updates, daemon=True).start()
     # Orbit Link starts only when the PS5 doesn't answer at home (find_away), not with the app:
     # on a phone it would otherwise keep its tunnel and checks running at home for nothing.
-    _running = json.dumps({'url': server.origin + '/', 'token': server.token})
+    return _running
+
+
+_service = None
+_server = None
+
+
+def _serve(service):
+    global _server, _running
+    _server = Server(service, 0)
+    threading.Thread(target=_server.serve_forever, daemon=True).start()
+    _running = json.dumps({'url': _server.origin + '/', 'token': _server.token})
+
+
+def restart():
+    """The interface found the local server not answering (Android froze or cut the app while it
+    was in the background): serve the same service again on a new port, with a new token."""
+    old = _server
+    _serve(_service)
+    if old is not None:
+        threading.Thread(target=lambda: (old.shutdown(), old.server_close()), daemon=True).start()
     return _running
 
 

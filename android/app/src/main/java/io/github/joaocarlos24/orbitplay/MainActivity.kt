@@ -156,17 +156,41 @@ class MainActivity : Activity() {
     // Back from the player or the mini player: the page must still be the interface, not the
     // blank background.
     // Out of sight the page stops asking the service for its state (see poll() in app.js).
-    override fun onPause() { super.onPause(); web.onPause() }
+    override fun onPause() { super.onPause(); watchdog.removeCallbacksAndMessages(null); web.onPause() }
+
+    private val watchdog = android.os.Handler(android.os.Looper.getMainLooper())
 
     override fun onResume() {
         super.onResume()
         web.onResume()
         Orbit.activity = this
         if (origin.isEmpty()) return
+        // The local service must still answer: Android may have frozen or cut it in the background.
+        thread(name = "orbit-check") {
+            if (answers(origin)) return@thread
+            Log.w(TAG, "The local service did not answer; serving it again")
+            runCatching {
+                val started = JSONObject(Python.getInstance().getModule("orbit_play.android").callAttr("restart").toString())
+                origin = started.getString("url").trimEnd('/'); token = started.getString("token")
+                Orbit.origin = origin; Orbit.token = token
+                runOnUiThread { web.loadUrl("$origin/") }
+            }.onFailure { Log.e(TAG, "The service could not be served again", it) }
+        }
+        // The page must still be there; a renderer that never answers gets a new screen.
+        var answered = false
         web.evaluateJavascript("(location.href.indexOf(" + JSONObject.quote(origin) + ") === 0 && !!document.querySelector('body *')) ? 'ok' : 'blank'") { result ->
+            answered = true
             if (result != "\"ok\"") web.loadUrl("$origin/")
         }
+        watchdog.removeCallbacksAndMessages(null)
+        watchdog.postDelayed({ if (!answered && !isFinishing) { Log.w(TAG, "The page did not answer; recreating"); recreate() } }, 2500)
     }
+
+    private fun answers(base: String): Boolean = runCatching {
+        val c = java.net.URL("$base/").openConnection() as java.net.HttpURLConnection
+        c.connectTimeout = 1500; c.readTimeout = 2500
+        try { c.responseCode in 200..399 } finally { c.disconnect() }
+    }.getOrDefault(false)
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
