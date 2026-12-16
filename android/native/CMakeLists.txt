@@ -21,11 +21,17 @@ target_link_libraries(chiaki-jni opus)
 # Two lock fixes for chiaki-ng's Android decoders, applied to copies in the build folder:
 # - audio-decoder.c returns without unlocking its codec lock when the codec has no free input
 #   buffer (a hiccup during play), so closing the player later waited forever (ANR on Stop);
+# - session.c (chiaki-lib) runs the Senkusha network test while holding the session's state
+#   lock, and that test cannot be cancelled, so Stop during connection blocked for seconds (ANR);
+#   the lock is now released while the test runs;
 # - video-decoder.c takes its non-recursive codec lock again in kill_decoder() when the surface
 #   is removed, which froze the app's main thread.
 set(ORBIT_CHIAKI_CPP ${ORBIT_CHIAKI_DIR}/android/app/src/main/cpp)
 function(orbit_patch name from to)
-  file(READ ${ORBIT_CHIAKI_CPP}/${name} text)
+  orbit_patch_in(${ORBIT_CHIAKI_CPP} ${name} "${from}" "${to}")
+endfunction()
+function(orbit_patch_in dir name from to)
+  file(READ ${dir}/${name} text)
   string(FIND "${text}" "${from}" at)
   if(at EQUAL -1)
     message(FATAL_ERROR "chiaki-ng's ${name} changed: review Orbit Play's fix in android/native/CMakeLists.txt")
@@ -44,3 +50,11 @@ list(REMOVE_ITEM orbit_sources src/main/cpp/audio-decoder.c src/main/cpp/video-d
 list(APPEND orbit_sources ${CMAKE_CURRENT_BINARY_DIR}/patched/audio-decoder.c ${CMAKE_CURRENT_BINARY_DIR}/patched/video-decoder.c)
 set_property(TARGET chiaki-jni PROPERTY SOURCES ${orbit_sources})
 target_include_directories(chiaki-jni PRIVATE ${ORBIT_CHIAKI_CPP})
+orbit_patch_in(${ORBIT_CHIAKI_DIR}/lib/src session.c
+  "\terr = chiaki_senkusha_run(&senkusha, &session->mtu_in, &session->mtu_out, &session->rtt_us, data_sock);\n"
+  "\tchiaki_mutex_unlock(&session->state_mutex);\n\terr = chiaki_senkusha_run(&senkusha, &session->mtu_in, &session->mtu_out, &session->rtt_us, data_sock);\n\tchiaki_mutex_lock(&session->state_mutex);\n")
+get_target_property(orbit_lib_sources chiaki-lib SOURCES)
+list(REMOVE_ITEM orbit_lib_sources src/session.c)
+list(APPEND orbit_lib_sources ${CMAKE_CURRENT_BINARY_DIR}/patched/session.c)
+set_property(TARGET chiaki-lib PROPERTY SOURCES ${orbit_lib_sources})
+target_include_directories(chiaki-lib PRIVATE ${ORBIT_CHIAKI_DIR}/lib/src)

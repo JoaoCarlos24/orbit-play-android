@@ -448,9 +448,13 @@ class PlayerActivity : Activity() {
         OrbitNative.uninstall()
         val ending = session ?: return
         session = null
-        runCatching { ending.stop() }
-        runCatching { ending.dispose() }
-        runCatching { OrbitNative.micStop() }
+        // chiaki-ng can hold its session lock for seconds while connecting; never wait for it on
+        // the main thread (that was an ANR on Stop).
+        Thread({
+            runCatching { ending.stop() }
+            runCatching { ending.dispose() }
+            runCatching { OrbitNative.micStop() }
+        }, "orbit-stop").start()
     }
 
     override fun onPause() {
