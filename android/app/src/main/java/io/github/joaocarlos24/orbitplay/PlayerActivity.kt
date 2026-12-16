@@ -72,6 +72,7 @@ class PlayerActivity : Activity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        android.util.Log.i("OrbitPlay", "Orbit Play %s, build %d: %s started".format(BuildConfig.VERSION_NAME, BuildConfig.ORBIT_BUILD, "player"))
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         // Wi-Fi without power saving while streaming (low-latency mode on Android 10+, as game

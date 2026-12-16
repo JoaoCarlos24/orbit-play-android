@@ -12,6 +12,8 @@ val version = repo.resolve("VERSION").readText().trim()
 val generated = layout.buildDirectory.dir("generated/orbit")
 // The streaming engine: chiaki-ng (third-party/chiaki-ng, AGPL-3.0), its Android JNI layer and
 // MediaCodec decoder; native dependencies are prepared by android/prepare-native.sh.
+// The APK build number: the N in OrbitPlay-android-buildN.apk, written to the log at start.
+val orbitBuild = 24
 val chiaki = rootDir.resolve("third-party/chiaki-ng")
 val deps = rootDir.resolve("build/native-deps")
 
@@ -23,10 +25,11 @@ android {
         applicationId = "io.github.joaocarlos24.orbitplay"
         minSdk = 26
         targetSdk = 35
-        versionCode = 801
-        versionName = "$version-android.1"
+        versionCode = 800 + orbitBuild
+        versionName = versionName()
         ndk { abiFilters += listOf("arm64-v8a") }
         buildConfigField("String", "ORBIT_VERSION", "\"$version\"")
+        buildConfigField("int", "ORBIT_BUILD", "$orbitBuild")
         externalNativeBuild {
             cmake {
                 arguments += listOf(
@@ -97,7 +100,7 @@ val orbitAssets by tasks.registering(Sync::class) {
         stamp.writeText(versionName() + "\n" + System.currentTimeMillis())
     }
 }
-fun versionName() = "$version-android.1"
+fun versionName() = "$version-android.$orbitBuild"
 tasks.named("preBuild") { dependsOn(orbitPython, orbitAssets) }
 tasks.matching { it.name.contains("Python", ignoreCase = true) && it.name != "orbitPython" }
     .configureEach { dependsOn(orbitPython) }

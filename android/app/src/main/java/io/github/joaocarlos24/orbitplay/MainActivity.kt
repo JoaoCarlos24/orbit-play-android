@@ -36,6 +36,7 @@ class MainActivity : Activity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        android.util.Log.i("OrbitPlay", "Orbit Play %s, build %d: %s started".format(BuildConfig.VERSION_NAME, BuildConfig.ORBIT_BUILD, "app"))
         Orbit.activity = this
         window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
         web = WebView(this).apply {
